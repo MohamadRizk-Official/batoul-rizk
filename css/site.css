@@ -437,7 +437,7 @@ footer a:hover, footer a:focus-visible { color: #2563eb; background-size: 100% 1
   .where { margin: 2px 0 8px; font-size: 14.5px; }
   .card li { font-size: 14.5px; }
   /* education: swipe between the two schools; the next card peeks in so it reads as more */
-  .edu-grid { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -18px; padding: 4px 18px 18px; scroll-padding-inline: 18px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .edu-grid { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: -26px -18px -30px; padding: 26px 18px 44px; scroll-padding-inline: 18px; scrollbar-width: none; overscroll-behavior-x: contain; }
   .edu-grid::-webkit-scrollbar { display: none; }
   .edu-grid > .edu { flex: 0 0 84%; scroll-snap-align: start; padding-bottom: 58px; }
   .edu h3 { font-size: 18px; }
@@ -464,6 +464,10 @@ footer a:hover, footer a:focus-visible { color: #2563eb; background-size: 100% 1
   .stop h3 { font-size: 17px; }
   .stop p { font-size: 13.5px; line-height: 1.5; }
   .stops { gap: 16px; }
+}
+@media (max-width: 900px) {
+  /* the silk fades in at its top and out at its bottom instead of starting and stopping with a hard edge */
+  .ribbon { -webkit-mask-image: linear-gradient(transparent, #000 90px, #000 calc(100% - 110px), transparent); mask-image: linear-gradient(transparent, #000 90px, #000 calc(100% - 110px), transparent); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -109,6 +109,7 @@
   const cur = {};   // where each node is drawn right now (moves during the entrance)
   const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const mix = (x, y, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(x.substr(i, 2), 16) * (1 - k) + parseInt(y.substr(i, 2), 16) * k).toString(16).padStart(2, '0')).join('');
   const easeOut = (k) => 1 - Math.pow(1 - k, 3);
   const f1 = (v) => v.toFixed(1);
 
@@ -157,8 +158,10 @@
       const m = MAT[e.g];
       const g = el('g', { class: 'edge' }, gEdges);
       const grad = el('linearGradient', { id: 'eg' + i, gradientUnits: 'userSpaceOnUse' }, defs);
-      if (m.stops) m.stops.forEach((c, j) => el('stop', { offset: j / (m.stops.length - 1), 'stop-color': c }, grad));
-      else { el('stop', { offset: 0, 'stop-color': m.a }, grad); el('stop', { offset: 1, 'stop-color': m.b }, grad); }
+      // one even colour along every branch: only the branches leaving the core shade from dark into it, so no
+      // branch restarts dark where it splits off
+      const c0 = m.stops ? m.stops[0] : m.a, c1 = m.stops ? m.stops[m.stops.length - 1] : m.b, mid = mix(c0, c1, 0.5);
+      el('stop', { offset: 0, 'stop-color': e.a === 'N' ? c0 : mid }, grad); el('stop', { offset: 1, 'stop-color': mid }, grad);
       const w = e.w;
       const P = (cls, attrs) => el('path', Object.assign({ class: cls, pathLength: 1 }, attrs), g);
       g.style.setProperty('--lit', m.dark);
