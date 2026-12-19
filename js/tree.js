@@ -85,7 +85,7 @@
   }
 
   function phoneLayout(width) {
-    const W = Math.max(300, width), X = 42, LEAF = 96, ROW = 60;
+    const W = Math.max(300, width), X = 42, LEAF = 96, ROW = 50;
     const order = ['bls', 'ascp', 'care', 'veni', 'proc', 'poct', 'epic', 'qc', 'safe', 'think', 'time', 'team', 'ar', 'en', 'fr'];
     const nodes = { N: { x: X, y: 44 } };
     const edges = [];
@@ -176,8 +176,7 @@
     Object.keys(L.nodes).forEach((k) => {
       if (k === 'N' || byKey[k] || !kids[k]) return;
       const e = parentOf[k];
-      const b = el('circle', { class: 'bead', r: f1(e.w * 0.55), fill: MAT[e.g].a }, gBeads);
-      b.dataset.k = k;
+      return;   // no dots where branches split: the branches simply flow into each other
     });
 
     items.forEach((li) => {
@@ -302,7 +301,7 @@
     const t = now / 1000;
     if (!step.last) step.last = t;
     const dt = Math.min(0.05, t - step.last); step.last = t;
-    if (t > emitAt) {
+    if (false && t > emitAt) {   // no travelling lights: the branches stay smooth
       // a burst from the core down every main branch at once
       (kids.N || []).forEach((e) => spawn(recOf(e)));
       emitAt = t + (mode === 'phone' ? 3.2 : 2.4);
@@ -346,7 +345,7 @@
     chain.forEach((r) => r.g.classList.add('lit'));
     if (grown && !reduce && chain.length) {
       const rest = chain.slice(1);
-      spawn(chain[0], { path: rest, speed: mode === 'phone' ? 320 : 460, r: 9, hero: true });
+      void rest;
     }
   }
 

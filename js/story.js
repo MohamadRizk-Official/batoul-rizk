@@ -32,7 +32,7 @@
     W = vr.width; H = vr.height;
     off = sr.left - vr.left;   // the svg is wider than the story: it runs edge to edge
     if (vertical) {
-      HW = 17;
+      HW = Math.min(17, W * 0.2);
       story.style.height = '';
       H = svg.getBoundingClientRect().height;
       xs = [];
@@ -96,7 +96,7 @@
       let cx, cy, nx, ny;
       const tw = twist(u, tt), c = Math.cos(tw);
       if (vertical) {
-        cx = 50 + 13 * Math.sin(u / 120 - tt * 0.9) + waveAt(u, t); cy = u; nx = 1; ny = 0;
+        cx = W / 2 + W * 0.14 * Math.sin(u / 120 - tt * 0.9) + waveAt(u, t); cy = u; nx = 1; ny = 0;
       } else {
         cx = u; cy = centre(u, t) + waveAt(u, t);
         const dy = (centre(u + 4, t) - centre(u - 4, t)) / 8, l = Math.hypot(1, dy); nx = -dy / l; ny = 1 / l;

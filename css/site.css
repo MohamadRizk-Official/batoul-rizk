@@ -369,7 +369,7 @@ footer a:hover, footer a:focus-visible { color: #2563eb; background-size: 100% 1
   .stop .art { position: relative; left: auto; top: auto; margin: 0 auto; width: 88px; height: 88px; }
   .stop .copy, .stop.top .copy, .stop.bottom .copy { position: static; text-align: left; }
   .stop h3 { font-size: 20px; }
-  .js .stop.top .copy { translate: 0 16px; }
+  .js .stop.top:not(.on) .copy { translate: 0 16px; }
 }
 @media (max-width: 700px) {
   .float { display: none; }
@@ -394,6 +394,40 @@ footer a:hover, footer a:focus-visible { color: #2563eb; background-size: 100% 1
   .skill .ic svg { width: 24px; height: 24px; }
   .skill-in { gap: 9px; }
   .skill small { font-size: 12px; }
+  /* phone: less scrolling. Tighter sections, a smaller portrait, slimmer cards and pictures */
+  section { padding: 30px 0; }
+  .sec-head { gap: 8px; margin-bottom: 20px; }
+  .title { font-size: 32px; }
+  .sub { font-size: 16px; }
+  .hero { padding-top: 14px; padding-bottom: 26px; }
+  .hero-grid { gap: 16px; }
+  .portrait { width: min(210px, 58%); }
+  .status { margin: 0 0 18px; font-size: 13px; }
+  .name { font-size: 48px; }
+  .role { margin-top: 18px; font-size: 18px; }
+  .lede { margin-top: 10px; font-size: 15px; line-height: 1.6; }
+  .actions { margin-top: 18px; }
+  .actions .btn, .contact .btn { min-height: 46px; padding: 0 16px; font-size: 15px; }
+  .meta { margin-top: 16px; font-size: 13px; }
+  .pull { font-size: 22px; }
+  .story-text { gap: 26px; }
+  .card { padding: 18px 18px; border-radius: 16px; }
+  .tl-wrap { --gut: 40px; margin-top: 52px; }
+  .timeline { gap: 14px; }
+  .card li, .card p { font-size: 15px; }
+  .honors { gap: 10px; margin-top: 12px; }
+  .honor { padding: 14px 18px; }
+  .honor b { font-size: 19px; }
+  .honor > span { margin-top: 2px; font-size: 14px; }
+  .edu { padding-bottom: 64px; }
+  .poster-slot { aspect-ratio: 16 / 7; margin-top: 14px; padding: 14px; font-size: 14px; }
+  .stops { gap: 20px; }
+  .stop { grid-template-columns: 76px 1fr; gap: 10px; }
+  .ribbon { width: 76px; }
+  .stop .art { width: 64px; height: 64px; }
+  .stop h3 { font-size: 18px; }
+  .stop p { font-size: 14.5px; }
+  .contact { padding-bottom: 96px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
