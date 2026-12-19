@@ -15,307 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-/* HR Design theme hooks mapped to Batoul's palette: white page, rose pink accent, warm plum ink. */
-:root {
-  --fx-bg: #ffffff;
-  --fx-surface: #ffffff;
-  --fx-ink: #2f1d27;
-  --fx-muted: #6b5862;
-  --fx-line: #f1d9e3;
-  --fx-accent: #c93f73;
-  --fx-accent-2: #e0709a;
-  --fx-sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --fx-serif: "Fraunces", Georgia, serif;
-  --ease-out: cubic-bezier(.16, 1, .3, 1);
-  --rise-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --rose-wash: #fde6ef;
-  --rose-soft: #fbeef3;
-  --hl: #fbd9e6;
-  --nav-h: 68px;
-}
-*, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 24px); }
-body {
-  margin: 0;
-  background: var(--fx-bg);
-  color: var(--fx-ink);
-  font: 400 17px/1.65 var(--fx-sans);
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-}
-img { max-width: 100%; display: block; }
-a { color: inherit; }
-::selection { background: var(--hl); }
-
-/* ---------- The pink atmosphere: one fixed wash, no edges between sections ---------- */
-.wash {
-  position: fixed; inset: -20vh -10vw; z-index: -2; pointer-events: none;
-  background:
-    radial-gradient(42vw 38vw at 82% 18%, var(--rose-wash), transparent 70%),
-    radial-gradient(36vw 32vw at 8% 62%, var(--rose-soft), transparent 72%),
-    radial-gradient(50vw 40vw at 70% 96%, #fdecf2, transparent 70%),
-    radial-gradient(30vw 26vw at 30% 8%, #fff4f8, transparent 70%);
-  transform: translate3d(0, var(--wash-y, 0px), 0);
-  will-change: transform;
-}
-.petals { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-.nav, main, footer { position: relative; z-index: 1; }
-
-/* ---------- Nav ---------- */
-.nav {
-  position: sticky; top: 0; z-index: 10; height: var(--nav-h);
-  display: flex; align-items: center; justify-content: space-between; gap: 20px;
-  padding: 0 max(24px, calc((100vw - 1120px) / 2));
-  background: color-mix(in oklab, #fff 78%, transparent);
-  backdrop-filter: blur(14px) saturate(1.2);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  box-shadow: 0 10px 30px -26px rgba(120, 40, 80, .45);
-}
-.brand { font: 600 19px/1 var(--fx-serif); letter-spacing: -.01em; text-decoration: none; }
-.brand span { color: var(--fx-accent); }
-.nav-links { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
-
-/* HR Design ink-fill-link: rose floods the letters left to right on hover, a short underline runs full width */
-.ifl-link {
-  --ink: var(--fx-ink);
-  --brand: linear-gradient(var(--fx-accent), var(--fx-accent));
-  --ease: cubic-bezier(.2, .7, .2, 1);
-  position: relative; display: inline-flex; align-items: center;
-  padding: .35em .55em .55em; text-decoration: none;
-  font: 500 15px/1.1 var(--fx-sans);
-  transition: transform .4s var(--ease);
-}
-.ifl-text {
-  background-image: var(--brand), linear-gradient(var(--ink), var(--ink));
-  background-size: 0% 100%, 100% 100%;
-  background-repeat: no-repeat;
-  background-position: left bottom, 0 0;
-  transition: background-size .4s var(--ease);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.ifl-link::before {
-  content: ""; position: absolute; left: .55em; bottom: .25em; width: 1.4em; height: 3px; border-radius: 1px;
-  background: var(--brand); opacity: 0;
-  transition: width .4s var(--ease), opacity .3s;
-}
-.ifl-link:hover, .ifl-link:focus-visible { transform: translateY(-3px); }
-.ifl-link:hover::before, .ifl-link:focus-visible::before, .ifl-link[aria-current="true"]::before { width: calc(100% - 1.1em); opacity: 1; }
-.ifl-link:hover .ifl-text, .ifl-link:focus-visible .ifl-text, .ifl-link[aria-current="true"] .ifl-text { background-size: 100% 100%, 100% 100%; }
-.ifl-link:focus-visible { outline: 2px solid var(--fx-accent); outline-offset: 4px; border-radius: 6px; }
-
-/* ---------- Buttons (HR Design button-press) ---------- */
-.btn {
-  --bp-scale: .96; --bp-in: 90ms; --bp-out: 160ms; --bp-spring: var(--ease-out);
-  display: inline-flex; align-items: center; gap: 10px; min-height: 48px;
-  padding: 0 22px; border: 0; border-radius: 12px; cursor: pointer;
-  font: 600 15px/1 var(--fx-sans); text-decoration: none;
-  transform: scale(1);
-  transition: transform var(--bp-out) var(--bp-spring), background-color 150ms var(--ease-out), color 150ms var(--ease-out);
-  -webkit-tap-highlight-color: transparent; user-select: none;
-}
-.btn.is-pressed { transform: scale(var(--bp-scale)); transition: transform var(--bp-in) var(--ease-out), background-color 150ms var(--ease-out); }
-.btn:focus-visible { outline: 2px solid var(--fx-accent); outline-offset: 3px; }
-.btn svg { width: 18px; height: 18px; flex: none; }
-.btn-primary { background: var(--fx-accent); color: #fff; box-shadow: 0 14px 28px -16px rgba(201, 63, 115, .75); }
-.btn-primary:hover { background: color-mix(in oklab, var(--fx-accent) 88%, var(--fx-ink)); }
-.btn-soft { background: #fbe3ec; color: #8f2a52; }
-.btn-soft:hover { background: #f8d3e1; }
-.nav .btn { min-height: 42px; padding: 0 16px; font-size: 14px; }
-
-/* ---------- Layout ---------- */
-.wrap { width: min(1120px, 100% - 48px); margin: 0 auto; }
-section { padding: clamp(72px, 11vw, 128px) 0; }
-
-/* ---------- Hero ---------- */
-.hero { padding-top: clamp(40px, 7vw, 88px); padding-bottom: clamp(56px, 8vw, 104px); }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: clamp(32px, 6vw, 80px); }
-.status { display: flex; align-items: center; gap: 10px; margin: 0 0 64px; font: 600 14px/1.3 var(--fx-sans); color: #8f2a52; }
-.status i { width: 9px; height: 9px; border-radius: 50%; background: #3aa76d; box-shadow: 0 0 0 4px rgba(58, 167, 109, .16); flex: none; }
-.name {
-  margin: 0; font: 600 clamp(52px, 8.4vw, 104px)/.98 var(--fx-serif); letter-spacing: -.035em;
-  padding-bottom: .08em;
-}
-/* The name is written in rose from left to right: the ink-fill-link layers, played once as a slow sweep */
-.name .fill {
-  --ink: var(--fx-ink);
-  --brand: linear-gradient(90deg, #c93f73, #e0709a 55%, #d4528a);
-  background-image: var(--brand), linear-gradient(var(--ink), var(--ink));
-  background-size: var(--fill, 0%) 100%, 100% 100%;
-  background-repeat: no-repeat;
-  background-position: left bottom, 0 0;
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.role { margin: 58px 0 0; font: 600 clamp(19px, 2.2vw, 23px)/1.3 var(--fx-sans); color: var(--fx-accent); }
-.lede { margin: 20px 0 0; max-width: 34em; color: var(--fx-muted); font-size: clamp(16px, 1.5vw, 18px); }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 30px 0 0; padding: 0; list-style: none; font: 500 14px/1.4 var(--fx-sans); color: var(--fx-muted); }
-.meta li { display: flex; align-items: center; gap: 14px; }
-.meta li + li::before { content: ""; width: 6px; height: 6px; background: #e7a3bd; transform: rotate(45deg); }
-
-/* Portrait: a rose disc, and her head rises out above the top of it */
-.portrait { position: relative; width: min(420px, 100%); margin-inline: auto; aspect-ratio: 1 / 1.24; }
-.portrait .disc {
-  position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1; border-radius: 50%;
-  background:
-    radial-gradient(circle at 30% 25%, #fff 0, transparent 46%),
-    linear-gradient(160deg, #fbd3e2, #f3a9c4 60%, #e584a8);
-  box-shadow: 0 40px 70px -40px rgba(201, 63, 115, .55), inset 0 0 0 10px rgba(255, 255, 255, .55);
-}
-.portrait .ring {
-  position: absolute; left: -14px; right: -14px; bottom: -14px; aspect-ratio: 1; border-radius: 50%;
-  border: 3px dashed #f1b9cd; animation: spin 60s linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-/* The cut: square on top so the head can leave the circle, round on the bottom so the shoulders stay inside it */
-.portrait .cut {
-  position: absolute; left: 0; right: 0; bottom: 0; top: 0;
-  overflow: hidden; border-radius: 0 0 50% 50% / 0 0 calc(50% / 1.24) calc(50% / 1.24);
-}
-.portrait .cut img {
-  position: absolute; left: 50%; bottom: -3%; width: 92%; height: auto; transform: translateX(-50%);
-  filter: drop-shadow(0 18px 24px rgba(90, 20, 50, .18));
-}
-
-/* ---------- Section headings ---------- */
-.sec-head { display: grid; gap: 14px; margin-bottom: clamp(36px, 5vw, 56px); max-width: 720px; }
-.eyebrow { margin: 0; display: flex; align-items: center; gap: 12px; font: 600 13px/1 var(--fx-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--fx-accent); }
-.eyebrow b { font: 500 15px/1 var(--fx-serif); letter-spacing: 0; color: #d78aa8; }
-.title { margin: 0; font: 500 clamp(34px, 4.6vw, 54px)/1.08 var(--fx-serif); letter-spacing: -.025em; }
-.sub { margin: 0; color: var(--fx-muted); font-size: 18px; }
-
-/* HR Design word-stagger: each word drops in out of a strong blur, then a highlight wipes behind the last one */
-.ws-word { position: relative; isolation: isolate; display: inline-block; }
-.js .ws .ws-word { opacity: 0; }
-.ws-hl { position: absolute; z-index: -1; inset: .5em -.12em .04em; border-radius: .08em; background: var(--hl); transform: scaleX(0); transform-origin: 0 50%; }
-
-/* HR Design blur-rise-reveal (stronger version): blocks rise 34px out of a 6px blur */
-.js [data-reveal="rise"]:not(.done) { opacity: 0; transform: translateY(34px) scale(0.985); filter: blur(6px); }
-.js [data-reveal="rise"]:not(.done).in {
-  opacity: 1; transform: none; filter: none;
-  transition: opacity 0.9s var(--rise-ease), transform 1s var(--rise-ease), filter 0.9s var(--rise-ease);
-}
-
-/* ---------- About ---------- */
-.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); }
-.about-grid p { margin: 0 0 18px; }
-.pull { font: 500 clamp(24px, 2.6vw, 31px)/1.35 var(--fx-serif); letter-spacing: -.015em; margin: 0; }
-.pull em { font-style: normal; color: var(--fx-accent); }
-
-/* ---------- Experience timeline ---------- */
-.timeline { position: relative; list-style: none; margin: 0; padding: 0 0 0 44px; display: grid; gap: 28px; }
-.timeline::before, .timeline::after {
-  content: ""; position: absolute; left: 13px; top: 10px; bottom: 10px; width: 4px; border-radius: 4px; background: #f7dde7;
-}
-.timeline::after { background: linear-gradient(#e0709a, #c93f73); transform-origin: top; transform: scaleY(var(--progress, 0)); }
-.job { position: relative; }
-.job::before {
-  content: ""; position: absolute; left: -38px; top: 30px; width: 20px; height: 20px; border-radius: 50%;
-  background: #fff; box-shadow: inset 0 0 0 5px #e0709a, 0 0 0 6px rgba(255, 255, 255, .9);
-}
-.card {
-  background: rgba(255, 255, 255, .82);
-  border-radius: 20px; padding: clamp(22px, 3vw, 32px);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 24px 48px -34px rgba(120, 40, 80, .38), 0 2px 10px -6px rgba(120, 40, 80, .12);
-}
-.job-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; }
-.job h3 { margin: 0; font: 600 21px/1.3 var(--fx-sans); letter-spacing: -.01em; }
-.when { font: 600 14px/1.4 var(--fx-sans); color: var(--fx-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.where { margin: 4px 0 14px; font-weight: 500; color: var(--fx-muted); }
-.job ul, .plain-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
-.job li, .plain-list li { position: relative; padding-left: 22px; }
-.job li::before, .plain-list li::before {
-  content: ""; position: absolute; left: 2px; top: .62em; width: 7px; height: 7px; background: #e7a3bd; transform: rotate(45deg);
-}
-
-/* ---------- Education ---------- */
-.edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-.edu h3 { margin: 0; font: 600 21px/1.3 var(--fx-sans); }
-.edu .degree { margin: 4px 0 0; font-weight: 500; }
-.gpa { display: flex; align-items: end; gap: 14px; margin: 22px 0 18px; }
-.gpa-label { font: 600 13px/1.3 var(--fx-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--fx-muted); padding-bottom: 14px; }
-.gpa-of { font: 500 22px/1 var(--fx-serif); color: var(--fx-muted); padding-bottom: 16px; }
-/* HR Design number-count-up: every digit rolls like an odometer */
-.od { --cell: 1.5em; display: inline-flex; font: 600 clamp(48px, 5.4vw, 64px)/1.36 var(--fx-serif); font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--fx-accent); }
-.od-col { display: inline-block; height: var(--cell); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
-.od-strip { display: block; }
-.od-strip > span { display: block; height: var(--cell); text-align: center; }
-.od-sep { display: inline-block; line-height: 1.36; height: var(--cell); }
-.honors { margin-top: 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.honor { padding: 24px 26px; }
-.honor b { display: block; font: 600 18px/1.3 var(--fx-sans); }
-.honor span { display: block; margin-top: 6px; color: var(--fx-muted); font-size: 15px; }
-
-/* ---------- Research ---------- */
-.research { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(24px, 4vw, 48px); align-items: start; }
-.research h3 { margin: 0 0 6px; font: 500 clamp(24px, 2.6vw, 30px)/1.25 var(--fx-serif); letter-spacing: -.015em; }
-.research .where { margin-bottom: 0; }
-.poster-slot {
-  margin-top: 26px; border-radius: 18px; aspect-ratio: 4 / 3;
-  display: grid; place-items: center; text-align: center; padding: 24px;
-  background: repeating-linear-gradient(135deg, #fdf0f5 0 14px, #fbe7ef 14px 28px);
-  color: #a6567a; font-weight: 500; font-size: 15px;
-}
-
-/* ---------- Skills ---------- */
-.skills-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 24px; }
-.skills-grid h3 { margin: 0 0 16px; font: 600 14px/1.3 var(--fx-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--fx-accent); }
-.two-col { columns: 2; column-gap: 28px; }
-.two-col li { break-inside: avoid; margin-bottom: 9px; }
-.lang { display: grid; gap: 14px; margin: 0; }
-.lang div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 2px solid #f7e3eb; }
-.lang div:last-child { border-bottom: 0; padding-bottom: 0; }
-.lang dt { font-weight: 600; }
-.lang dd { margin: 0; color: var(--fx-muted); }
-.cert + .cert { margin-top: 16px; }
-.cert b { display: block; font-weight: 600; }
-.cert span { color: var(--fx-muted); font-size: 15px; }
-
-/* ---------- Service ---------- */
-.service-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
-.service h3 { margin: 0 0 8px; font: 600 19px/1.3 var(--fx-sans); }
-.service p { margin: 0; color: var(--fx-muted); }
-
-/* ---------- Contact ---------- */
-.contact { text-align: center; padding-bottom: clamp(80px, 10vw, 120px); }
-.contact .sec-head { margin-inline: auto; justify-items: center; }
-.contact .actions { justify-content: center; margin-top: 8px; }
-.mail { display: inline-block; margin-top: 14px; font: 500 clamp(22px, 3vw, 30px)/1.3 var(--fx-serif); color: var(--fx-accent); text-decoration: none; }
-.mail:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-footer { padding: 28px 0 36px; text-align: center; color: var(--fx-muted); font-size: 14px; }
-
-/* ---------- Responsive ---------- */
-@media (max-width: 960px) {
-  .nav-links { display: none; }
-  .hero-grid { grid-template-columns: 1fr; }
-  .portrait { order: -1; width: min(300px, 78%); }
-  .about-grid, .edu-grid, .research, .service-grid { grid-template-columns: 1fr; }
-  .skills-grid { grid-template-columns: 1fr 1fr; }
-  .skills-grid > :first-child { grid-column: 1 / -1; }
-  .honors { grid-template-columns: 1fr; }
-}
-@media (max-width: 600px) {
-  body { font-size: 16px; }
-  .wrap { width: calc(100% - 36px); }
-  .nav { padding: 0 18px; }
-  .skills-grid { grid-template-columns: 1fr; }
-  .two-col { columns: 1; }
-  .timeline { padding-left: 34px; }
-  .timeline::before, .timeline::after { left: 8px; }
-  .job::before { left: -33px; }
-  .actions .btn { flex: 1 1 auto; justify-content: center; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .js [data-reveal="rise"]:not(.done), .js [data-reveal="rise"]:not(.done).in { opacity: 1; transform: none; filter: none; transition: none; }
-  .js .ws .ws-word { opacity: 1; }
-  .ws-hl { transform: none; }
-  .name .fill { --fill: 100%; }
-  .portrait .ring { animation: none; }
-  .btn, .btn.is-pressed, .ifl-link, .ifl-link::before, .ifl-text { transition: none; }
-  .ifl-link:hover, .ifl-link:focus-visible { transform: none; }
-}
-</style>
+<link rel="stylesheet" href="css/site.css">
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <div class="wash" aria-hidden="true"></div>
@@ -333,66 +34,101 @@ footer { padding: 28px 0 36px; text-align: center; color: var(--fx-muted); font-
       <li><a class="ifl-link" href="#service"><span class="ifl-text">Service</span></a></li>
     </ul>
   </nav>
-  <a class="btn btn-soft" href="#contact">Contact</a>
+  <a class="btn btn-soft" href="#contact"><span class="btn-label">Contact</span></a>
 </header>
 
 <main id="top">
+  <!-- ============ Hero ============ -->
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <p class="status"><i aria-hidden="true"></i>Clinical Laboratory Scientist at Garden City Hospital</p>
+        <p class="status" data-wipe>
+          <svg class="ecg" viewBox="0 0 34 16" aria-hidden="true"><path class="ecg-base" d="M1 9h9l2-5 3 10 3-13 3 11 2-3h10"/><path d="M1 9h9l2-5 3 10 3-13 3 11 2-3h10"/></svg>
+          Clinical Laboratory Scientist at Garden City Hospital
+        </p>
         <h1 class="name"><span class="fill">Batoul Rizk</span></h1>
-        <p class="role">Medical Laboratory Scientist</p>
-        <p class="lede">I work in the hospital lab, where a blood sample turns into an answer the care team can act on. I started as a phlebotomist drawing blood for patients of every age, and today I run chemistry, hematology, urinalysis and coagulation testing. I love medicine, and the lab lets me be part of every patient's care.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="Batoul_Rizk_Resume.pdf" download>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14"/></svg>
-            Download resume
+        <p class="role" data-wipe>Medical Laboratory Scientist</p>
+        <p class="lede" data-wipe style="--n:1">I work in the hospital lab, where a blood sample turns into an answer the care team can act on. I started as a phlebotomist drawing blood for patients of every age, and today I run chemistry, hematology, urinalysis and coagulation testing. I love medicine, and the lab lets me be part of every patient's care.</p>
+        <div class="actions" data-wipe style="--n:2">
+          <a class="btn btn-primary" href="Batoul_Rizk_Resume.pdf" download data-burst>
+            <span class="btn-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14"/></svg>Download resume</span>
           </a>
-          <a class="btn btn-soft" href="mailto:batoulamerica@gmail.com">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
-            Email me
+          <a class="btn btn-soft" href="mailto:batoulamerica@gmail.com" data-burst>
+            <span class="btn-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>Email me</span>
           </a>
         </div>
-        <ul class="meta">
+        <ul class="meta" data-wipe style="--n:3">
           <li>Wayne State University</li>
           <li>Clinical rotations at Henry Ford Hospital</li>
         </ul>
       </div>
       <div class="portrait">
-        <div class="ring" aria-hidden="true"></div>
         <div class="disc" aria-hidden="true"></div>
         <div class="cut"><img src="batoul.webp" alt="Portrait of Batoul Rizk, smiling" width="1114" height="1412" fetchpriority="high"></div>
       </div>
     </div>
   </section>
 
+  <!-- ============ About ============ -->
   <section id="about">
     <div class="wrap">
       <div class="sec-head">
         <p class="eyebrow"><b>01</b>About</p>
         <h2 class="title ws">Why I chose medicine</h2>
       </div>
-      <div class="about-grid" data-reveal="rise">
-        <p class="pull">Most patients never see the lab, but <em>almost every diagnosis passes through it.</em> That is the part of medicine I fell in love with.</p>
-        <div>
-          <p>I have always loved medicine. Drawing blood in the emergency department taught me how much a calm, careful person matters to a scared patient. Working in the lab taught me how much a correct result matters to the doctor reading it.</p>
-          <p>Now I do both sides of that work: I treat every specimen as a person waiting for an answer, I report critical results to the care team right away, and I keep learning through my clinical rotations at Henry Ford Hospital.</p>
+      <div class="about-grid">
+        <p class="pull" data-wipe>Most patients never see the lab, but <em>almost every diagnosis passes through it.</em> That is the part of medicine I fell in love with.</p>
+        <div class="lab" data-wipe style="--n:1" role="img" aria-label="A laboratory bench: a pipette lets a drop of blood fall into a specimen tube, beside a microscope, a petri dish, a slide and a rack of blood tubes.">
+          <div class="lab-layer lab-back"><img src="img/lab-back.webp" alt="" width="450" height="570"></div>
+          <div class="lab-layer lab-front">
+            <img src="img/lab-front.webp" alt="" width="1536" height="1024">
+            <svg viewBox="0 0 1536 1024" aria-hidden="true">
+              <defs>
+                <radialGradient id="dropFill" cx="36%" cy="32%" r="72%">
+                  <stop offset="0" stop-color="#e0485f"/><stop offset=".5" stop-color="#a8132f"/><stop offset="1" stop-color="#6c0718"/>
+                </radialGradient>
+                <clipPath id="tubeIn"><path d="M944 548H1056V800A56 56 0 0 1 944 800Z"/></clipPath>
+                <clipPath id="clipTube"><path d="M930 430H1070V810A70 70 0 0 1 930 810Z"/></clipPath>
+                <clipPath id="clipDish"><ellipse cx="528" cy="786" rx="150" ry="44"/></clipPath>
+                <clipPath id="clipRack"><rect x="1132" y="436" width="300" height="290" rx="22"/></clipPath>
+                <clipPath id="clipSlide"><path d="M1102 806 1482 826 1462 924 1094 902Z"/></clipPath>
+                <linearGradient id="sheenGrad" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/>
+                  <stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset=".58" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                </linearGradient>
+                <filter id="swirl" x="-40%" y="-40%" width="180%" height="180%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="7" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="30" xChannelSelector="R" yChannelSelector="G"/>
+                  <feGaussianBlur stdDeviation="2"/>
+                </filter>
+              </defs>
+              <g clip-path="url(#tubeIn)"><g class="diffuse" filter="url(#swirl)"></g><g class="ripples"></g></g>
+              <g clip-path="url(#clipTube)"><rect class="sheen" data-period="6.5" data-x0="860" data-x1="1140" x="0" y="400" width="140" height="460" fill="url(#sheenGrad)" opacity=".42"/></g>
+              <g clip-path="url(#clipDish)"><rect class="sheen" data-period="8.5" data-x0="330" data-x1="720" x="0" y="730" width="160" height="110" fill="url(#sheenGrad)" opacity=".5"/></g>
+              <g clip-path="url(#clipRack)"><rect class="sheen" data-period="9.5" data-x0="1060" data-x1="1440" x="0" y="420" width="150" height="320" fill="url(#sheenGrad)" opacity=".28"/></g>
+              <g clip-path="url(#clipSlide)"><rect class="sheen" data-period="7.5" data-x0="1020" data-x1="1480" x="0" y="790" width="150" height="150" fill="url(#sheenGrad)" opacity=".55"/></g>
+              <path class="forming" fill="url(#dropFill)" d=""/>
+              <ellipse class="falling" rx="0" ry="0" fill="url(#dropFill)"/>
+              <ellipse class="glint" rx="0" ry="0" fill="#fff" opacity=".7"/>
+            </svg>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- ============ Experience ============ -->
   <section id="experience">
     <div class="wrap">
       <div class="sec-head">
         <p class="eyebrow"><b>02</b>Experience</p>
         <h2 class="title ws">Clinical experience</h2>
-        <p class="sub" data-reveal="rise">From the bedside to the bench, at Garden City Hospital and Henry Ford Hospital.</p>
+        <p class="sub" data-wipe>From the bedside to the bench, at Garden City Hospital and Henry Ford Hospital.</p>
       </div>
-      <ol class="timeline">
-        <li class="job" data-reveal="rise">
-          <div class="card">
+      <div class="tl-wrap">
+        <canvas class="pour" aria-hidden="true"></canvas>
+        <ol class="timeline">
+          <li class="job card" data-wipe>
             <div class="job-top"><h3>Clinical Laboratory Scientist I</h3><span class="when">Nov 2025 to present</span></div>
             <p class="where">Garden City Hospital, Garden City, Michigan</p>
             <ul>
@@ -401,19 +137,15 @@ footer { padding: 28px 0 36px; text-align: center; color: var(--fx-muted); font-
               <li>Reports critical results and delta checks promptly and works with the care team to support timely patient care.</li>
               <li>Keeps results accurate through quality control, calibration and CLIA-compliant laboratory practice.</li>
             </ul>
-          </div>
-        </li>
-        <li class="job" data-reveal="rise">
-          <div class="card">
+          </li>
+          <li class="job card" data-wipe>
             <div class="job-top"><h3>Clinical Rotations</h3><span class="when">Through Winter 2027</span></div>
             <p class="where">Henry Ford Hospital, Detroit, Michigan</p>
             <ul>
               <li>Five months of hospital clinical rotations with hands-on laboratory work, as part of the Wayne State Medical Laboratory Science program.</li>
             </ul>
-          </div>
-        </li>
-        <li class="job" data-reveal="rise">
-          <div class="card">
+          </li>
+          <li class="job card" data-wipe>
             <div class="job-top"><h3>Phlebotomist</h3><span class="when">Jun 2023 to Nov 2025</span></div>
             <p class="where">Garden City Hospital, Garden City, Michigan</p>
             <ul>
@@ -421,22 +153,21 @@ footer { padding: 28px 0 36px; text-align: center; color: var(--fx-muted); font-
               <li>Made sure every patient was correctly identified, every specimen correctly labeled and every safety protocol followed.</li>
               <li>Cross-trained in specimen processing, accessioning and preparing samples for in-house and reference lab testing.</li>
             </ul>
-          </div>
-        </li>
-        <li class="job" data-reveal="rise">
-          <div class="card">
+          </li>
+          <li class="job card" data-wipe>
             <div class="job-top"><h3>Private Tutor</h3><span class="when">Aug 2021 to May 2022</span></div>
             <p class="where">Al Noor Academy, Lebanon</p>
             <ul>
               <li>Tutored individuals and small groups across grade levels in math, science, English, Arabic, history and geography.</li>
               <li>Wrote personalized lesson plans, including accommodations for students with special needs.</li>
             </ul>
-          </div>
-        </li>
-      </ol>
+          </li>
+        </ol>
+      </div>
     </div>
   </section>
 
+  <!-- ============ Education ============ -->
   <section id="education">
     <div class="wrap">
       <div class="sec-head">
@@ -444,7 +175,7 @@ footer { padding: 28px 0 36px; text-align: center; color: var(--fx-muted); font-
         <h2 class="title ws">Education and honors</h2>
       </div>
       <div class="edu-grid">
-        <article class="card edu" data-reveal="rise">
+        <article class="card edu" data-wipe>
           <div class="job-top"><h3>Wayne State University</h3><span class="when">Aug 2025 to present</span></div>
           <p class="degree">Bachelor of Science, Medical Laboratory Science</p>
           <div class="gpa"><span class="od" data-value="3.82">3.82</span><span class="gpa-of">/ 4.0</span><span class="gpa-label">GPA</span></div>
@@ -453,8 +184,9 @@ footer { padding: 28px 0 36px; text-align: center; color: var(--fx-muted); font-
             <li>Five months of hospital clinical rotations, running through Winter 2027.</li>
             <li>Student member of the American Society for Clinical Pathology (ASCP).</li>
           </ul>
+          <img class="school-logo wsu" src="img/wayne-state.svg" alt="Wayne State University logo" width="260" height="62">
         </article>
-        <article class="card edu" data-reveal="rise">
+        <article class="card edu" data-wipe style="--n:1">
           <div class="job-top"><h3>Henry Ford College</h3><span class="when">Aug 2023 to Aug 2025</span></div>
           <p class="degree">Associate of Science and Associate of Liberal Arts</p>
           <div class="gpa"><span class="od" data-value="3.85">3.85</span><span class="gpa-of">/ 4.0</span><span class="gpa-label">GPA</span></div>
@@ -462,16 +194,18 @@ footer { padding: 28px 0 36px; text-align: center; color: var(--fx-muted); font-
             <li>Earned dual associate degrees in Dearborn, Michigan.</li>
             <li>Member of Phi Theta Kappa Honor Society, the Mathematics Club and the Arab Student Union.</li>
           </ul>
+          <img class="school-logo hfc" src="img/henry-ford-college.svg" alt="Henry Ford College logo" width="540" height="534">
         </article>
       </div>
-      <div class="honors" data-reveal="rise">
-        <div class="card honor"><b>Gold Transfer Award</b><span>Recipient</span></div>
-        <div class="card honor"><b>Phi Theta Kappa</b><span>Honor Society member</span></div>
-        <div class="card honor"><b>Dean's List</b><span>Academic recognition</span></div>
+      <div class="honors">
+        <div class="card honor" data-wipe><b class="gloss gloss-gold">Gold Transfer Award</b><span>Recipient</span></div>
+        <div class="card honor" data-wipe style="--n:1"><b class="ptk"><span>Phi</span> <span>Theta</span> <span>Kappa</span></b><span>Honor Society member</span></div>
+        <div class="card honor" data-wipe style="--n:2"><b class="gloss gloss-silver">Dean's List</b><span>Academic recognition</span></div>
       </div>
     </div>
   </section>
 
+  <!-- ============ Research ============ -->
   <section id="research">
     <div class="wrap">
       <div class="sec-head">
@@ -479,12 +213,12 @@ footer { padding: 28px 0 36px; text-align: center; color: var(--fx-muted); font-
         <h2 class="title ws">Research and case studies</h2>
       </div>
       <div class="research">
-        <div data-reveal="rise">
+        <div data-wipe>
           <h3>Clinical Laboratory Case Studies and Research Projects</h3>
           <p class="where">Wayne State University</p>
           <div class="poster-slot">Poster photos coming soon</div>
         </div>
-        <div class="card" data-reveal="rise">
+        <div class="card" data-wipe style="--n:1">
           <ul class="plain-list">
             <li>Researched rare bacterial organisms in microbiology, focusing on how they are identified, how they behave and why they matter clinically.</li>
             <li>Designed and presented scientific posters on clinical laboratory topics to faculty and program directors.</li>
@@ -496,87 +230,217 @@ footer { padding: 28px 0 36px; text-align: center; color: var(--fx-muted); font-
     </div>
   </section>
 
+  <!-- ============ Skills ============ -->
   <section id="skills">
     <div class="wrap">
       <div class="sec-head">
         <p class="eyebrow"><b>05</b>Skills</p>
         <h2 class="title ws">Skills and certifications</h2>
+        <p class="sub" data-wipe>Point at a skill to trace it back to the lab.</p>
       </div>
-      <div class="skills-grid">
-        <div class="card" data-reveal="rise">
-          <h3>Clinical and lab skills</h3>
-          <ul class="plain-list two-col">
-            <li>Patient care and clinical support</li>
-            <li>Venipuncture and specimen collection</li>
-            <li>Specimen processing and accessioning</li>
-            <li>Quality control and calibration</li>
-            <li>Laboratory safety and CLIA compliance</li>
-            <li>Point-of-care testing</li>
-            <li>Epic electronic medical records</li>
-            <li>Critical thinking under pressure</li>
-            <li>Time management and organization</li>
-            <li>Teamwork and adaptability</li>
+      <div class="tree-wrap">
+        <div class="tree-silk" aria-hidden="true">
+          <img class="s1" src="img/silk-curtain.webp" alt="" width="2000" height="940">
+          <img class="s2" src="img/silk-ribbon.webp" alt="" width="2000" height="900">
+        </div>
+        <div class="tree">
+          <svg class="tree-svg" aria-hidden="true"></svg>
+          <ul class="skill-list" aria-label="Skills, certifications and languages">
+            <li class="skill" data-k="care" data-g="rose" tabindex="0">Patient care and clinical support</li>
+            <li class="skill" data-k="veni" data-g="rose" tabindex="0">Venipuncture and specimen collection</li>
+            <li class="skill" data-k="proc" data-g="rose" tabindex="0">Specimen processing and accessioning</li>
+            <li class="skill" data-k="poct" data-g="rose" tabindex="0">Point-of-care testing</li>
+            <li class="skill" data-k="epic" data-g="rose" tabindex="0">Epic electronic medical records</li>
+            <li class="skill" data-k="qc" data-g="rose" tabindex="0">Quality control and calibration</li>
+            <li class="skill" data-k="safe" data-g="rose" tabindex="0">Laboratory safety and CLIA compliance</li>
+            <li class="skill" data-k="think" data-g="rose" tabindex="0">Critical thinking under pressure</li>
+            <li class="skill" data-k="time" data-g="rose" tabindex="0">Time management and organization</li>
+            <li class="skill" data-k="team" data-g="rose" tabindex="0">Teamwork and adaptability</li>
+            <li class="skill" data-k="bls" data-g="gold" tabindex="0">Basic Life Support (BLS)<small>American Red Cross</small></li>
+            <li class="skill" data-k="ascp" data-g="gold" tabindex="0">ASCP Student Member<small>American Society for Clinical Pathology</small></li>
+            <li class="skill" data-k="ar" data-g="sage" tabindex="0">Arabic<small>Fluent</small></li>
+            <li class="skill" data-k="en" data-g="sage" tabindex="0">English<small>Fluent</small></li>
+            <li class="skill" data-k="fr" data-g="sage-soft" tabindex="0">French<small>Good</small></li>
           </ul>
         </div>
-        <div class="card" data-reveal="rise">
-          <h3>Certifications</h3>
-          <div class="cert"><b>Basic Life Support (BLS)</b><span>American Red Cross</span></div>
-          <div class="cert"><b>ASCP Student Member</b><span>American Society for Clinical Pathology</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Service ============ -->
+  <section id="service" class="service">
+    <div class="story">
+      <div class="story-pin">
+        <div class="wrap sec-head">
+          <p class="eyebrow"><b>06</b>Service</p>
+          <h2 class="title ws">Community and volunteer work</h2>
         </div>
-        <div class="card" data-reveal="rise">
-          <h3>Languages</h3>
-          <dl class="lang">
-            <div><dt>Arabic</dt><dd>Fluent</dd></div>
-            <div><dt>English</dt><dd>Fluent</dd></div>
-            <div><dt>French</dt><dd>Good</dd></div>
-          </dl>
+        <div class="story-stage">
+          <div class="story-track">
+            <svg class="ribbon" aria-hidden="true">
+              <defs>
+                <linearGradient id="silkA" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#f9d3e1"/><stop offset=".38" stop-color="#f2b1c8"/><stop offset=".62" stop-color="#fde8f0"/><stop offset="1" stop-color="#e9a0bb"/>
+                </linearGradient>
+                <linearGradient id="silkV" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0" stop-color="#f9d3e1"/><stop offset=".38" stop-color="#f2b1c8"/><stop offset=".62" stop-color="#fde8f0"/><stop offset="1" stop-color="#e9a0bb"/>
+                </linearGradient>
+              </defs>
+              <path class="r-back" fill="#f4c2d4" opacity=".5"/>
+              <path class="r-main" opacity=".95"/>
+              <path class="r-shine" fill="#fff" opacity=".55"/>
+            </svg>
+            <article class="panel top">
+              <div class="art"><svg viewBox="0 0 160 160" aria-hidden="true">
+                <defs><linearGradient id="tentG" x1="0" x2="1"><stop offset="0" stop-color="#f6b8cd"/><stop offset="1" stop-color="#e27a9f"/></linearGradient></defs>
+                <ellipse cx="80" cy="128" rx="58" ry="8" fill="#f6d3df"/>
+                <path d="M30 124 80 46l50 78Z" fill="url(#tentG)"/><path d="M80 46 64 124h32Z" fill="#c93f73" opacity=".9"/>
+                <path d="M80 46 74 124" stroke="#fff" stroke-width="2" opacity=".5"/>
+                <path d="M80 46V30" stroke="#b8325f" stroke-width="3" stroke-linecap="round"/><path d="M80 30l14 5-14 5Z" fill="#e7b54f"/>
+                <path d="M118 38l3 6 6.6 1-4.8 4.6 1.2 6.6-6-3.1-6 3.1 1.2-6.6-4.8-4.6 6.6-1Z" fill="#e9c46a"/>
+                <circle cx="38" cy="44" r="3" fill="#f3c6d6"/><circle cx="136" cy="76" r="2.4" fill="#f3c6d6"/>
+              </svg></div>
+              <div class="copy"><h3>Girl Scouts Leader</h3><p>Mentors young girls through leadership, teamwork, community service and educational activities that build confidence and responsibility.</p></div>
+            </article>
+            <article class="panel bottom">
+              <div class="art"><svg viewBox="0 0 160 160" aria-hidden="true">
+                <defs><radialGradient id="globeG" cx="38%" cy="32%"><stop offset="0" stop-color="#fff2f6"/><stop offset="1" stop-color="#f0a3bf"/></radialGradient></defs>
+                <circle cx="80" cy="80" r="50" fill="url(#globeG)"/>
+                <path d="M30 80h100M80 30c-20 22-20 78 0 100M80 30c20 22 20 78 0 100M37 56h86M37 104h86" stroke="#fff" stroke-width="2.4" fill="none" opacity=".85"/>
+                <path d="M80 114c-14-10-24-18-24-29 0-7 5-12 11-12 5 0 9 3 13 8 4-5 8-8 13-8 6 0 11 5 11 12 0 11-10 19-24 29Z" fill="#c93f73"/>
+                <path d="M66 80c2-3 5-4 8-3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/>
+              </svg></div>
+              <div class="copy"><h3>Medical Mission Fundraiser</h3><p>Helped raise money for hospitals, medical supplies and patient care programs in countries with limited resources.</p></div>
+            </article>
+            <article class="panel top">
+              <div class="art"><svg viewBox="0 0 160 160" aria-hidden="true">
+                <defs><linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#f3a9c4"/></linearGradient></defs>
+                <rect x="20" y="58" width="44" height="44" rx="10" fill="#fbe3ec"/><circle cx="42" cy="80" r="9" fill="#fff"/><circle cx="42" cy="80" r="4" fill="#e0709a"/>
+                <path d="M64 74h30v12H64Z" fill="url(#beam)"/>
+                <rect x="94" y="44" width="26" height="76" rx="6" fill="#fff"/><rect x="97" y="72" width="20" height="45" rx="4" fill="#f1a7c1"/>
+                <path d="M98 50v62" stroke="#fde8f0" stroke-width="3" stroke-linecap="round"/>
+                <path d="M126 70c4-6 8 6 12 0s8 6 12 0" stroke="#c93f73" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                <path d="M126 92c4-6 8 6 12 0s8 6 12 0" stroke="#e7a3bd" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              </svg></div>
+              <div class="copy"><h3>MLS Community Service</h3><p>Taught high school students about laboratory science careers and instruments at Wayne State, including a spectrophotometry demonstration.</p></div>
+            </article>
+            <article class="panel bottom">
+              <div class="art"><svg viewBox="0 0 160 160" aria-hidden="true">
+                <ellipse cx="80" cy="124" rx="60" ry="7" fill="#f6d3df"/>
+                <rect x="26" y="98" width="108" height="16" rx="5" fill="#f3c6d6"/>
+                <g fill="#fff"><rect x="40" y="46" width="18" height="72" rx="9"/><rect x="71" y="36" width="18" height="82" rx="9"/><rect x="102" y="52" width="18" height="66" rx="9"/></g>
+                <rect x="43" y="80" width="12" height="35" rx="6" fill="#d4528a"/><rect x="74" y="64" width="12" height="51" rx="6" fill="#e0709a"/><rect x="105" y="86" width="12" height="29" rx="6" fill="#b8325f"/>
+                <rect x="38" y="36" width="22" height="12" rx="3" fill="#c9a3d9"/><rect x="69" y="26" width="22" height="12" rx="3" fill="#f3a9c4"/><rect x="100" y="42" width="22" height="12" rx="3" fill="#c9a3d9"/>
+              </svg></div>
+              <div class="copy"><h3>Applebaum Open House</h3><p>Walked prospective students through Medical Laboratory Science lab stations at Wayne State: specimen types, diagnostic testing and reading results.</p></div>
+            </article>
+            <article class="panel top">
+              <div class="art"><svg viewBox="0 0 160 160" aria-hidden="true">
+                <path d="M22 128c22-8 32-30 58-30s38 18 58 10" stroke="#f3c6d6" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="1 11"/>
+                <path d="M80 108c-16-18-27-31-27-46a27 27 0 0 1 54 0c0 15-11 28-27 46Z" fill="#e0709a"/>
+                <path d="M66 50c3-6 9-9 15-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+                <circle cx="80" cy="62" r="10" fill="#fff"/><circle cx="22" cy="128" r="5" fill="#c93f73"/>
+              </svg></div>
+              <div class="copy"><h3>Tour Guide, Mortuary Science Event</h3><p>Guided guests and answered questions while showcasing the Mortuary Science, Clinical Laboratory Science, Pathologists' Assistant and Forensic Investigation programs.</p></div>
+            </article>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="service">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow"><b>06</b>Service</p>
-        <h2 class="title ws">Community and volunteer work</h2>
-      </div>
-      <div class="service-grid">
-        <article class="card service" data-reveal="rise">
-          <h3>Girl Scouts Leader</h3>
-          <p>Mentors young girls through leadership, teamwork, community service and educational activities, and organizes activities that build confidence and responsibility.</p>
-        </article>
-        <article class="card service" data-reveal="rise">
-          <h3>Medical Mission Fundraiser Volunteer</h3>
-          <p>Helped raise money for hospitals, medical supplies and patient care programs in countries with limited resources, including event planning and donor outreach.</p>
-        </article>
-        <article class="card service" data-reveal="rise">
-          <h3>MLS Community Service Volunteer</h3>
-          <p>Taught high school students about laboratory science careers and instruments at Wayne State, including a hands-on spectrophotometry demonstration.</p>
-        </article>
-        <article class="card service" data-reveal="rise">
-          <h3>Applebaum Open House Volunteer</h3>
-          <p>Walked prospective students through Medical Laboratory Science lab stations at Wayne State: specimen types, diagnostic testing and reading the results.</p>
-        </article>
-        <article class="card service" data-reveal="rise">
-          <h3>Tour Guide, Mortuary Science Event</h3>
-          <p>Guided guests and answered questions while showcasing the Mortuary Science, Clinical Laboratory Science, Pathologists' Assistant and Forensic Investigation programs.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
+  <!-- ============ Contact ============ -->
   <section id="contact" class="contact">
-    <div class="wrap">
+    <div class="floats" aria-hidden="true">
+      <!-- left: flask, specimen tubes, microscope -->
+      <div class="float f-phone" data-f="flask" style="left:5%;top:12%;width:clamp(84px,10vw,140px)" data-rot="-8">
+        <svg viewBox="0 0 120 150">
+          <defs>
+            <linearGradient id="fGlass" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#fdf1f5" stop-opacity=".7"/><stop offset="1" stop-color="#f7dbe5" stop-opacity=".9"/></linearGradient>
+            <linearGradient id="fLiq" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f6a9c3"/><stop offset="1" stop-color="#d4457a"/></linearGradient>
+            <clipPath id="fBody"><path d="M49 50 15 126q-5 14 10 14h70q15 0 10-14L71 50Z"/></clipPath>
+          </defs>
+          <ellipse cx="60" cy="146" rx="40" ry="3.5" fill="#f3cddb" opacity=".7"/>
+          <path d="M49 50 15 126q-5 14 10 14h70q15 0 10-14L71 50V14H49Z" fill="url(#fGlass)"/>
+          <g clip-path="url(#fBody)"><path class="flask-liquid" fill="url(#fLiq)" d="M0 96Q60 96 120 96V150H0Z"/><circle class="bub b1" cx="50" cy="128" r="2.4" fill="#fff" opacity=".6"/><circle class="bub b2" cx="68" cy="132" r="1.8" fill="#fff" opacity=".6"/></g>
+          <path d="M49 50 15 126q-5 14 10 14h70q15 0 10-14L71 50V14H49Z" fill="none" stroke="#e8bccb" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="45" y="8" width="30" height="8" rx="4" fill="#f9e3ea" stroke="#e8bccb" stroke-width="2"/>
+          <path d="M53 20v30L26 112" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>
+        </svg>
+      </div>
+      <div class="float" data-f="tubes" style="left:15%;top:56%;width:clamp(60px,6.5vw,92px)" data-rot="12">
+        <svg viewBox="0 0 90 150">
+          <defs><linearGradient id="tGlass" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fbe9ef"/></linearGradient></defs>
+          <g transform="rotate(-6 30 80)">
+            <rect x="18" y="14" width="24" height="122" rx="12" fill="url(#tGlass)" stroke="#ebc3d1" stroke-width="2"/>
+            <path d="M20 74h20v50a10 10 0 0 1-20 0Z" fill="#b8325f"/>
+            <rect x="15" y="6" width="30" height="16" rx="4" fill="#8f2a52"/>
+            <rect x="21" y="34" width="18" height="26" rx="2" fill="#fff" opacity=".95"/><path d="M24 40h12M24 46h9M24 52h12" stroke="#d9a7b9" stroke-width="1.6"/>
+            <path d="M23 28v96" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
+          </g>
+          <g transform="rotate(10 62 86)">
+            <rect x="50" y="22" width="22" height="116" rx="11" fill="url(#tGlass)" stroke="#ebc3d1" stroke-width="2"/>
+            <path d="M52 88h18v38a9 9 0 0 1-18 0Z" fill="#f08fb2"/>
+            <rect x="47" y="14" width="28" height="15" rx="4" fill="#e0709a"/>
+            <path d="M55 36v88" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+          </g>
+        </svg>
+      </div>
+      <div class="float f-optional" data-f="scope" style="left:3%;top:64%;width:clamp(70px,7.5vw,104px)" data-rot="3">
+        <svg viewBox="0 0 110 130">
+          <defs><linearGradient id="mBody" x1="0" x2="1"><stop offset="0" stop-color="#fffaf7"/><stop offset="1" stop-color="#f1dfe3"/></linearGradient></defs>
+          <rect x="18" y="112" width="74" height="12" rx="6" fill="url(#mBody)" stroke="#e7cbd3" stroke-width="1.6"/>
+          <path d="M34 112c0-30 2-60 22-74" stroke="url(#mBody)" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <path d="M34 112c0-30 2-60 22-74" stroke="#e7cbd3" stroke-width="1.6" fill="none" opacity=".7"/>
+          <rect x="40" y="78" width="46" height="7" rx="3.5" fill="#8f2a52"/>
+          <g transform="rotate(28 66 40)"><rect x="58" y="6" width="16" height="50" rx="5" fill="url(#mBody)" stroke="#e7cbd3" stroke-width="1.6"/><rect x="56" y="2" width="20" height="9" rx="3" fill="#2f1d27"/><rect x="60" y="54" width="12" height="16" rx="3" fill="#b8325f"/></g>
+          <circle cx="38" cy="90" r="6" fill="#f3c6d6"/>
+          <rect x="54" y="86" width="20" height="5" rx="2" fill="#f8d7e3"/>
+        </svg>
+      </div>
+      <!-- right: lab report, DNA helix, heart with a heartbeat -->
+      <div class="float" data-f="report" style="right:5%;top:10%;width:clamp(86px,10vw,140px)" data-rot="7">
+        <svg viewBox="0 0 120 150">
+          <defs><linearGradient id="paper" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fdf3f6"/></linearGradient></defs>
+          <path d="M10 12h78l22 22v108a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4Z" fill="url(#paper)" stroke="#ecc9d5" stroke-width="1.8"/>
+          <path d="M88 12v18a4 4 0 0 0 4 4h18" fill="#fbe3ec" stroke="#ecc9d5" stroke-width="1.8"/>
+          <rect x="40" y="4" width="34" height="14" rx="5" fill="#8f2a52"/>
+          <rect x="20" y="26" width="46" height="7" rx="3" fill="#c93f73" opacity=".85"/>
+          <text x="20" y="48" font-family="Figtree, sans-serif" font-size="7.2" font-weight="700" letter-spacing=".8" fill="#6b5862">CBC PANEL</text>
+          <g stroke="#ecd3dc" stroke-width="1.4"><path d="M20 58h80M20 70h80M20 82h80M20 94h80"/></g>
+          <g fill="#b99aa8"><rect x="20" y="61" width="26" height="4" rx="2"/><rect x="20" y="73" width="20" height="4" rx="2"/><rect x="20" y="85" width="30" height="4" rx="2"/></g>
+          <g fill="#e0709a"><rect x="78" y="61" width="16" height="4" rx="2"/><rect x="82" y="73" width="12" height="4" rx="2"/><rect x="76" y="85" width="18" height="4" rx="2"/></g>
+          <path d="M20 128l14-10 12 6 14-16 14 8 14-12 12 4" stroke="#c93f73" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M20 132h80" stroke="#ecd3dc" stroke-width="1.4"/>
+        </svg>
+      </div>
+      <div class="float f-optional" data-f="dna" style="right:18%;top:50%;width:clamp(40px,4.2vw,60px)" data-rot="-14">
+        <svg viewBox="0 0 60 170"><g class="dna-rungs"></g><path class="dna-a" fill="none" stroke="#e0709a" stroke-width="4" stroke-linecap="round"/><path class="dna-b" fill="none" stroke="#8f2a52" stroke-width="4" stroke-linecap="round"/></svg>
+      </div>
+      <div class="float f-phone" data-f="heart" style="right:6%;top:62%;width:clamp(80px,9vw,124px)" data-rot="-5">
+        <svg viewBox="0 0 130 112">
+          <defs>
+            <radialGradient id="hFill" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#f9c2d4"/><stop offset=".55" stop-color="#e2729a"/><stop offset="1" stop-color="#b8325f"/></radialGradient>
+          </defs>
+          <g class="heart-body" style="transform-origin:65px 56px">
+            <path d="M65 100C34 78 16 62 16 40c0-15 11-26 25-26 10 0 18 5 24 14 6-9 14-14 24-14 14 0 25 11 25 26 0 22-18 38-49 60Z" fill="url(#hFill)"/>
+            <path d="M32 34c2-7 8-11 14-11" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+          </g>
+          <path d="M2 62h34l6-12 8 26 9-40 8 34 5-8h56" stroke="#fde8f0" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+          <path class="heart-ecg" d="M2 62h34l6-12 8 26 9-40 8 34 5-8h56" stroke="#8f2a52" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="100"/>
+        </svg>
+      </div>
+    </div>
+    <div class="wrap contact-core">
       <div class="sec-head">
         <p class="eyebrow"><b>07</b>Contact</p>
         <h2 class="title ws">Let's get in touch</h2>
-        <p class="sub" data-reveal="rise">The quickest way to reach me is by email.</p>
-        <a class="mail" href="mailto:batoulamerica@gmail.com" data-reveal="rise">batoulamerica@gmail.com</a>
+        <p class="sub" data-wipe>The quickest way to reach me is by email.</p>
+        <a class="mail" href="mailto:batoulamerica@gmail.com" data-wipe style="--n:1">batoulamerica@gmail.com</a>
       </div>
-      <div class="actions" data-reveal="rise">
-        <a class="btn btn-primary" href="mailto:batoulamerica@gmail.com">Send an email</a>
-        <a class="btn btn-soft" href="Batoul_Rizk_Resume.pdf" download>Download resume</a>
+      <div class="actions" data-wipe style="--n:2">
+        <a class="btn btn-primary" href="mailto:batoulamerica@gmail.com" data-burst><span class="btn-label">Send an email</span></a>
+        <a class="btn btn-soft" href="Batoul_Rizk_Resume.pdf" download data-burst><span class="btn-label">Download resume</span></a>
       </div>
     </div>
   </section>
@@ -584,350 +448,11 @@ footer { padding: 28px 0 36px; text-align: center; color: var(--fx-muted); font-
 
 <footer><div class="wrap">Batoul Rizk · Medical Laboratory Scientist · Michigan</div></footer>
 
-<script>
-document.documentElement.classList.add('js');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* ---------- HR Design blur-rise-reveal (stronger version) ---------- */
-(() => {
-  const DONE_AFTER = 1700;
-  const blocks = [...document.querySelectorAll('[data-reveal="rise"]')];
-  if (!('IntersectionObserver' in window)) { blocks.forEach((el) => el.classList.add('done')); return; }
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      const el = entry.target;
-      el.classList.add('in');
-      setTimeout(() => el.classList.add('done'), DONE_AFTER);
-      io.unobserve(el);
-    });
-  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
-  blocks.forEach((el) => io.observe(el));
-})();
-
-/* ---------- HR Design word-stagger on every section title ---------- */
-(() => {
-  const DROP_PX = 60, BLUR_PX = 16, WORD_MS = 520, STAGGER_MS = 140, WIPE_MS = 360;
-  const EASE_OUT = 'cubic-bezier(.16,1,.3,1)';
-  document.querySelectorAll('.ws').forEach((title) => {
-    const text = title.textContent.trim();
-    title.setAttribute('aria-label', text);
-    title.textContent = '';
-    const words = text.split(/\s+/).map((w, i, all) => {
-      const s = document.createElement('span');
-      s.className = 'ws-word'; s.setAttribute('aria-hidden', 'true'); s.textContent = w;
-      title.appendChild(s);
-      if (i < all.length - 1) title.appendChild(document.createTextNode(' '));
-      return s;
-    });
-    const hl = document.createElement('span');
-    hl.className = 'ws-hl';
-    words[words.length - 1].appendChild(hl);
-    function play() {
-      words.forEach((w, i) => w.animate(
-        [{ opacity: 0, transform: `translateY(-${DROP_PX}px)`, filter: `blur(${BLUR_PX}px)` },
-         { opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)' }],
-        { duration: WORD_MS, delay: i * STAGGER_MS, easing: EASE_OUT, fill: 'both' }));
-      hl.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
-        { duration: WIPE_MS, delay: (words.length - 1) * STAGGER_MS + WORD_MS, easing: EASE_OUT, fill: 'both' });
-    }
-    if (reduce) return;
-    const io = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting) { play(); io.disconnect(); }
-    }, { rootMargin: '0px 0px -12% 0px' });
-    io.observe(title);
-    title.addEventListener('pointerenter', play);
-  });
-})();
-
-/* ---------- HR Design number-count-up for the GPAs ---------- */
-(() => {
-  const FIRST_MS = 600, LAG_MS = 70, TURNS_STEP = 1;
-  const EASE_OUT = 'cubic-bezier(.16,1,.3,1)';
-  document.querySelectorAll('.od').forEach((el) => {
-    const text = el.dataset.value;
-    el.setAttribute('aria-label', text);
-    const digits = text.replace(/\D/g, '').length;
-    const cells = 10 * (digits * TURNS_STEP + 1);
-    el.textContent = '';
-    const cols = [];
-    for (const ch of text) {
-      if (!/\d/.test(ch)) {
-        const sep = document.createElement('span');
-        sep.className = 'od-sep'; sep.setAttribute('aria-hidden', 'true'); sep.textContent = ch;
-        el.appendChild(sep); continue;
-      }
-      const col = document.createElement('span');
-      col.className = 'od-col'; col.setAttribute('aria-hidden', 'true');
-      const strip = document.createElement('span');
-      strip.className = 'od-strip';
-      for (let i = 0; i < cells; i++) { const c = document.createElement('span'); c.textContent = i % 10; strip.appendChild(c); }
-      col.appendChild(strip); el.appendChild(col);
-      cols.push({ strip, d: Number(ch) });
-    }
-    const y = (i) => `translateY(${(-i / cells) * 100}%)`;
-    if (reduce) { cols.forEach((c) => (c.strip.style.transform = y(c.d))); return; }
-    const io = new IntersectionObserver((entries) => {
-      if (!entries[0].isIntersecting) return;
-      io.disconnect();
-      cols.forEach((c, k) => {
-        const anim = c.strip.animate([{ transform: y(0) }, { transform: y(c.d + 10 * k * TURNS_STEP) }],
-          { duration: FIRST_MS + k * LAG_MS, easing: EASE_OUT, fill: 'forwards' });
-        anim.onfinish = () => { c.strip.style.transform = y(c.d); anim.cancel(); };
-      });
-    }, { rootMargin: '0px 0px -12% 0px' });
-    io.observe(el);
-  });
-})();
-
-/* ---------- HR Design button-press ---------- */
-(() => {
-  const SCALE = 0.96, IN_MS = 90, OUT_MS = 160, DAMPING = 1, SLOP = 8;
-  function springEasing() {
-    const T = OUT_MS / 1000, w = 5.83 / T;
-    const at = (t) => 1 - Math.exp(-w * t) * (1 + w * t);
-    const pts = [];
-    for (let i = 0; i <= 32; i++) pts.push(i === 32 ? 1 : +at((i / 32) * T).toFixed(4));
-    return `linear(${pts.join(', ')})`;
-  }
-  const root = document.documentElement;
-  if (CSS.supports('transition-timing-function', 'linear(0, 1)')) root.style.setProperty('--bp-spring', springEasing());
-  let drag = null;
-  const press = (b, on) => b.classList.toggle('is-pressed', on);
-  addEventListener('pointerdown', (e) => {
-    const btn = e.target.closest('.btn');
-    if (!btn || e.button !== 0) return;
-    drag = { btn, rect: btn.getBoundingClientRect(), id: e.pointerId, inside: true };
-    press(btn, true);
-  });
-  addEventListener('pointermove', (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const r = drag.rect;
-    drag.inside = e.clientX > r.left - SLOP && e.clientX < r.right + SLOP && e.clientY > r.top - SLOP && e.clientY < r.bottom + SLOP;
-    press(drag.btn, drag.inside);
-  });
-  const end = (e) => { if (drag && e.pointerId === drag.id) { press(drag.btn, false); drag = null; } };
-  addEventListener('pointerup', end);
-  addEventListener('pointercancel', end);
-  addEventListener('keydown', (e) => { const b = e.target.closest && e.target.closest('.btn'); if (b && (e.key === ' ' || e.key === 'Enter') && !e.repeat) press(b, true); });
-  addEventListener('keyup', (e) => { const b = e.target.closest && e.target.closest('.btn'); if (b) press(b, false); });
-})();
-
-/* ---------- Scroll: the pink wash drifts, the timeline rail fills, the nav marks where you are ---------- */
-(() => {
-  const wash = document.querySelector('.wash');
-  const tl = document.querySelector('.timeline');
-  const links = [...document.querySelectorAll('.nav-links a')];
-  const secs = links.map((a) => document.querySelector(a.getAttribute('href')));
-  let ticking = false;
-  function update() {
-    ticking = false;
-    const sy = scrollY, vh = innerHeight;
-    if (!reduce) wash.style.setProperty('--wash-y', (-sy * 0.06).toFixed(1) + 'px');
-    const r = tl.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (vh * 0.6 - r.top) / r.height));
-    tl.style.setProperty('--progress', p.toFixed(3));
-    let cur = -1;
-    secs.forEach((s, i) => { if (s.getBoundingClientRect().top < vh * 0.4) cur = i; });
-    links.forEach((a, i) => (i === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-  }
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  addEventListener('resize', update);
-  update();
-})();
-
-/* ---------- Petals and blossoms ----------
-   Petals drift down and to the right from the top and the left edge.
-   Text avoidance is HR Design text-shy-starfield: anything within 36px (26px on touch) of a line of text
-   or a box fades to nothing on a smoothstep, out fast (1 - 0.6^frames) and back slowly (1 - 0.965^frames). */
-(() => {
-  const cv = document.querySelector('.petals');
-  const ctx = cv.getContext('2d');
-  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const FADE = fine ? 36 : 26;
-  let vw = 0, vh = 0, dpr = 1, rects = [], others = [], last = 0;
-  const petals = [], blooms = [];
-
-  // Petal and blossom sprites, drawn once
-  const TINTS = [['#f2a2bf', '#fcdbe7'], ['#ec8db1', '#f9cadb'], ['#f1b3c9', '#fde8f0'], ['#e47797', '#f6bfd1']];
-  function petalSprite([deep, pale]) {
-    const S = 64, c = document.createElement('canvas'); c.width = c.height = S;
-    const g = c.getContext('2d'); g.translate(S / 2, S / 2);
-    const s = S * 0.44;
-    const grd = g.createLinearGradient(0, s, 0, -s); grd.addColorStop(0, deep); grd.addColorStop(1, pale);
-    g.fillStyle = grd;
-    g.beginPath();
-    g.moveTo(0, s);
-    g.bezierCurveTo(-s * 0.95, s * 0.3, -s * 0.8, -s * 0.85, -s * 0.2, -s);
-    g.quadraticCurveTo(0, -s * 0.74, s * 0.2, -s);
-    g.bezierCurveTo(s * 0.8, -s * 0.85, s * 0.95, s * 0.3, 0, s);
-    g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1.2;
-    g.beginPath(); g.moveTo(0, s * 0.8); g.quadraticCurveTo(s * 0.05, 0, 0, -s * 0.6); g.stroke();
-    return c;
-  }
-  function bloomSprite([deep, pale]) {
-    const S = 72, c = document.createElement('canvas'); c.width = c.height = S;
-    const g = c.getContext('2d'); g.translate(S / 2, S / 2);
-    const p = petalSprite([deep, pale]);
-    for (let i = 0; i < 5; i++) { g.save(); g.rotate(i * Math.PI * 2 / 5); g.drawImage(p, -13, -30, 26, 26); g.restore(); }
-    g.fillStyle = '#c93f73'; g.beginPath(); g.arc(0, 0, 4.5, 0, 6.283); g.fill();
-    g.fillStyle = '#fff3c7';
-    for (let i = 0; i < 6; i++) { const a = i * 1.047; g.beginPath(); g.arc(Math.cos(a) * 7, Math.sin(a) * 7, 1.6, 0, 6.283); g.fill(); }
-    return c;
-  }
-  const PETALS = TINTS.map(petalSprite), BLOOMS = TINTS.map(bloomSprite);
-
-  function size() {
-    vw = innerWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
-    cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
-  }
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  function spawnPetal(initial) {
-    const fromLeft = Math.random() < 0.4;
-    return {
-      x: fromLeft ? -20 : rnd(-0.15, 0.95) * vw,
-      y: fromLeft ? rnd(0, 0.65) * vh : (initial ? rnd(0, vh) : -20),
-      vx: rnd(18, 46), vy: rnd(22, 50), sway: rnd(14, 30), sw: rnd(0.6, 1.3), ph: rnd(0, 6.28),
-      rot: rnd(0, 6.28), vr: rnd(-1.2, 1.2), flip: rnd(0, 6.28), vf: rnd(1.4, 3.2),
-      size: rnd(15, 27), img: PETALS[(Math.random() * PETALS.length) | 0],
-      age: initial ? rnd(1, 4) : 0, life: rnd(9, 15), f: null
-    };
-  }
-  const COUNT = fine ? 26 : 12;
-
-  // Every text line and every box, in screen coordinates (from text-shy-starfield)
-  const texts = [];
-  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  for (let t = tw.nextNode(); t; t = tw.nextNode()) {
-    const el = t.parentElement;
-    if (!/\S/.test(t.data) || !el || el.closest('script, style, .card, .btn')) continue;
-    const r = document.createRange(); r.selectNodeContents(t); r.isName = !!el.closest('.name'); texts.push(r);
-  }
-  const boxes = [...document.querySelectorAll('.card, .btn, .poster-slot, [data-avoid], .nav')];
-  function measure() {
-    rects = []; others = [];
-    texts.forEach((rg) => { for (const r of rg.getClientRects()) if (r.bottom > -FADE && r.top < vh + FADE) { rects.push(r); if (!rg.isName) others.push(r); } });
-    boxes.forEach((b) => { const r = b.getBoundingClientRect(); if (r.bottom > -FADE && r.top < vh + FADE) { rects.push(r); others.push(r); } });
-  }
-  // blossoms leave the name itself, so they only keep clear of every other line and box
-  function clearance(x, y, list = rects) {
-    let m = FADE;
-    for (const r of list) {
-      const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
-      if (!dx && !dy) return 0;
-      const d = dx && dy ? Math.hypot(dx, dy) : dx + dy;
-      if (d < m) m = d;
-    }
-    const u = m / FADE;
-    return u * u * (3 - 2 * u);
-  }
-  // soft in at birth, soft out at the end of its life
-  const envelope = (age, life) => Math.min(1, age / 0.9, Math.max(0, (life - age) / 1.6));
-
-  function step(now) {
-    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
-    last = now;
-    const n = dt * 60, t = now / 1000;
-    const fadeE = [1 - Math.pow(0.965, n), 1 - Math.pow(0.6, n)];
-    measure();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, vw, vh);
-
-    while (petals.length < COUNT) petals.push(spawnPetal(false));
-    for (let i = petals.length - 1; i >= 0; i--) {
-      const p = petals[i];
-      p.age += dt;
-      p.x += (p.vx + Math.sin(t * p.sw + p.ph) * p.sway) * dt;
-      p.y += p.vy * dt;
-      p.rot += p.vr * dt; p.flip += p.vf * dt;
-      if (p.age > p.life || p.y > vh + 30 || p.x > vw + 30) { petals.splice(i, 1); continue; }
-      const f = clearance(p.x, p.y);
-      p.f = p.f == null ? f : p.f + (f - p.f) * (f > p.f ? fadeE[0] : fadeE[1]);
-      const a = p.f * envelope(p.age, p.life) * 0.9;
-      if (a < 0.02) continue;
-      ctx.save();
-      ctx.globalAlpha = a;
-      ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(Math.max(0.18, Math.abs(Math.cos(p.flip))), 1);
-      ctx.drawImage(p.img, -p.size / 2, -p.size / 2, p.size, p.size);
-      ctx.restore();
-    }
-
-    for (let i = blooms.length - 1; i >= 0; i--) {
-      const b = blooms[i];
-      b.age += dt;
-      if (b.age > b.life) { blooms.splice(i, 1); continue; }
-      const drag = Math.pow(0.955, n);
-      b.vx *= drag; b.vy = b.vy * drag + 26 * dt;
-      b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt;
-      const f = clearance(b.x, b.y, others);
-      b.f = b.f == null ? f : b.f + (f - b.f) * (f > b.f ? fadeE[0] : fadeE[1]);
-      const k = b.age / b.life;
-      const a = b.f * Math.min(1, b.age / 0.15) * (k > 0.55 ? 1 - (k - 0.55) / 0.45 : 1);
-      if (a < 0.02) continue;
-      const s = b.size * (0.6 + 0.4 * Math.min(1, b.age / 0.3));
-      ctx.save(); ctx.globalAlpha = a; ctx.translate(b.x, b.y); ctx.rotate(b.rot);
-      ctx.drawImage(b.img, -s / 2, -s / 2, s, s); ctx.restore();
-    }
-    requestAnimationFrame(step);
-  }
-
-  // The name is written in rose, left to right, and blossoms burst from above and below the writing edge
-  const name = document.querySelector('.name');
-  const fill = name.querySelector('.fill');
-  const WRITE_MS = 2000, START_MS = 300;
-  // the theme's ease-in-out, so the name is written at an even, readable pace
-  const bez = (x1, y1, x2, y2) => (x) => {
-    let t = x;
-    for (let i = 0; i < 6; i++) {
-      const cx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3 - x;
-      const d = 3 * x1 * (1 - t) ** 2 + 6 * (x2 - x1) * t * (1 - t) + 3 * (1 - x2) * t * t;
-      if (Math.abs(d) < 1e-5) break; t -= cx / d;
-    }
-    t = Math.min(1, Math.max(0, t));
-    return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
-  };
-  const ease = bez(.65, 0, .35, 1);
-  function burst(x, y, dir) {
-    blooms.push({
-      x: x + rnd(-6, 6), y, vx: rnd(-150, 150), vy: dir * rnd(90, 190), rot: rnd(0, 6.28), vr: rnd(-3, 3),
-      size: rnd(18, 30), img: BLOOMS[(Math.random() * BLOOMS.length) | 0], age: 0, life: rnd(1.4, 2.2), f: null
-    });
-  }
-  function write() {
-    const t0 = performance.now() + START_MS;
-    let lastEmit = 0;
-    function frame(now) {
-      const k = Math.min(1, Math.max(0, (now - t0) / WRITE_MS));
-      const p = ease(k);
-      fill.style.setProperty('--fill', (p * 100).toFixed(2) + '%');
-      if (k > 0 && k < 1 && now - lastEmit > 55) {
-        lastEmit = now;
-        const lines = [...fill.getClientRects()];
-        const total = lines.reduce((s, r) => s + r.width, 0);
-        let at = p * total;
-        for (const r of lines) {
-          if (at <= r.width) {
-            const x = r.left + at;
-            burst(x, r.top + 4, -1);
-            burst(x, r.bottom - 4, 1);
-            break;
-          }
-          at -= r.width;
-        }
-      }
-      if (k < 1) requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  }
-
-  if (reduce) return;
-  size();
-  addEventListener('resize', size);
-  for (let i = 0; i < COUNT; i++) petals.push(spawnPetal(true));
-  requestAnimationFrame(step);
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(write);
-})();
-</script>
+<script src="js/core.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/pour.js"></script>
+<script src="js/tree.js"></script>
+<script src="js/story.js"></script>
+<script src="js/floats.js"></script>
 </body>
 </html>
