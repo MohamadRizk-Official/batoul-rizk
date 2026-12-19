@@ -20,7 +20,7 @@
   const bubbles = flask ? [...flask.querySelectorAll('.bub')] : [];
   const dna = sec.querySelector('[data-f="dna"] svg');
   const heart = sec.querySelector('.heart-body'), ecg = sec.querySelector('.heart-ecg');
-  if (ecg) ecg.setAttribute('stroke-dasharray', '26 74');
+  if (ecg) ecg.setAttribute('stroke-dasharray', '100 100');
 
   function flaskLiquid(t, rotDeg) {
     // keep the surface level in the room while the glass tips, plus a slow slosh of its own
@@ -57,9 +57,12 @@
     });
     if (dna) helix(t);
     if (ecg) {
-      const k = (t / 2.6) % 1;
-      ecg.setAttribute('stroke-dashoffset', (100 - k * 126).toFixed(2));
-      const beat = Math.exp(-Math.pow((k - 0.44) / 0.05, 2)) + 0.5 * Math.exp(-Math.pow((k - 0.56) / 0.04, 2));
+      // the trace draws all the way across, holds, fades out, and only then starts again
+      const k = (t / 2.8) % 1;
+      const draw = Math.min(1, k / 0.55), e = 1 - Math.pow(1 - draw, 2);
+      ecg.setAttribute('stroke-dashoffset', (100 - e * 100).toFixed(2));
+      ecg.setAttribute('opacity', (k < 0.7 ? 1 : Math.max(0, 1 - (k - 0.7) / 0.2)).toFixed(3));
+      const beat = Math.exp(-Math.pow((k - 0.2) / 0.04, 2)) + 0.5 * Math.exp(-Math.pow((k - 0.28) / 0.035, 2));
       heart.style.transform = `scale(${(1 + 0.045 * beat).toFixed(4)})`;
     }
   }

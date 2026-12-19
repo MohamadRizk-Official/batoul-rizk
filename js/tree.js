@@ -1,12 +1,17 @@
-/* Skills: a living tree. A nucleus holding a lab flask sits in the middle; curved vessels grow out of it to every skill:
-   rose for clinical and lab work, gold up top for the certifications, sage below for languages (French a softer green).
-   When it scrolls in, the nucleus pulses and the branches grow outward; small lights then travel out along them and
-   split where a branch splits. Pointing at a skill (or tabbing to it) lights its path back to the nucleus. */
+/* Skills: a living tree. A 3D glass core (core3d.js) sits in the middle; curved glass conduits grow out of it to every
+   skill: rose quartz for clinical and lab work, champagne gold up top for the certifications, emerald and sage below
+   for the languages (French a softer green, for its level).
+   Entrance: the core wakes and pulses, then the branches stretch outward from it one generation after another, their
+   curves easing out to their final places; as each branch reaches its end, that skill's icon and words fade in and a
+   few petals drift off some of the ends. Lights then travel out along the branches and split where they split.
+   Pointing at a skill (or tabbing to it) lights its whole path back to the core, sends a pulse out to it, and brings
+   the skill toward you in 3D, turning gently with the pointer on damped springs. */
 (() => {
   const tree = document.querySelector('.tree');
   if (!tree) return;
   const NS = 'http://www.w3.org/2000/svg';
   const svg = tree.querySelector('.tree-svg');
+  const coreCv = tree.querySelector('.core3d');
   const items = [...tree.querySelectorAll('.skill')];
   const byKey = Object.fromEntries(items.map((li) => [li.dataset.k, li]));
 
@@ -30,56 +35,57 @@
     const k = li.dataset.k;
     const inner = document.createElement('span'); inner.className = 'skill-in';
     const ic = document.createElement('span'); ic.className = 'ic'; ic.setAttribute('aria-hidden', 'true');
-    ic.innerHTML = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k] || ICONS.bubble}${LETTERS[k] ? `<text x="16" y="${k === 'ar' ? 18.6 : 17.8}" text-anchor="middle" font-family="Figtree, sans-serif" font-size="${k === 'ar' ? 11 : 8.6}" font-weight="700" fill="currentColor" stroke="none">${LETTERS[k]}</text>` : ''}</svg>`;
+    ic.innerHTML = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[k] || ICONS.bubble}${LETTERS[k] ? `<text x="16" y="${k === 'ar' ? 18.6 : 17.8}" text-anchor="middle" font-family="Figtree, sans-serif" font-size="${k === 'ar' ? 11 : 8.6}" font-weight="700" fill="currentColor" stroke="none">${LETTERS[k]}</text>` : ''}</svg>`;
     const tx = document.createElement('span'); tx.className = 'tx';
     while (li.firstChild) tx.appendChild(li.firstChild);
     inner.append(ic, tx); li.appendChild(inner);
   });
 
-  const COLORS = {
-    rose: { main: '#e0789d', glow: '#f9c9d9', hl: '#ffffff' },
-    gold: { main: '#c99a45', glow: '#f2deb0', hl: '#fff6dc' },
-    sage: { main: '#87a682', glow: '#d6e5d2', hl: '#f3f8f1' },
-    'sage-soft': { main: '#aac5a4', glow: '#e4eee1', hl: '#ffffff' }
+  // glass, metal and stone for each family: a darker rim, a body that shades from the core outward, a fine inner
+  // vein, and a bright edge of light
+  const MAT = {
+    rose: { rim: '#c4466f', rimA: 0.42, a: '#d9638b', b: '#f5b3c8', vein: '#8f2a52', veinA: 0.3, glow: '#f9c9d9', bead: ['#fff', '#f7c4d5', '#d8638a'] },
+    gold: { rim: '#8a6418', rimA: 0.5, stops: ['#a97c2e', '#f0d896', '#c2963f', '#fff2c8', '#b48838'], vein: '#7a5410', veinA: 0.22, glow: '#f4e2b8', bead: ['#fffaf0', '#f0d38c', '#a97c2e'] },
+    sage: { rim: '#3d7657', rimA: 0.45, a: '#4f9472', b: '#9fcbab', vein: '#22553b', veinA: 0.25, glow: '#d3e8d6', bead: ['#fff', '#bfe0c8', '#4f9472'] },
+    'sage-soft': { rim: '#6f9c7b', rimA: 0.35, a: '#8dbd98', b: '#cfe6d1', vein: '#4d7a5b', veinA: 0.18, glow: '#e4f0e4', bead: ['#fff', '#d6eadb', '#8dbd98'] }
   };
 
-  // seeded random, so the branches keep their shape between visits
   let seed = 7;
   const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
   function desktopLayout() {
-    const N = { x: 560, y: 370 };
+    const N = { x: 700, y: 420 };
     const nodes = {
-      N, JL: { x: 420, y: 372 }, JLa: { x: 338, y: 262 }, JLb: { x: 338, y: 486 },
-      JR: { x: 700, y: 368 }, JRa: { x: 782, y: 262 }, JRb: { x: 782, y: 486 },
-      JG: { x: 560, y: 212 }, JS: { x: 560, y: 540 },
-      care: { x: 292, y: 128, side: 'left' }, veni: { x: 252, y: 248, side: 'left' }, proc: { x: 236, y: 372, side: 'left' },
-      poct: { x: 252, y: 496, side: 'left' }, epic: { x: 292, y: 612, side: 'left' },
-      qc: { x: 828, y: 128, side: 'right' }, safe: { x: 868, y: 248, side: 'right' }, think: { x: 884, y: 372, side: 'right' },
-      time: { x: 868, y: 496, side: 'right' }, team: { x: 828, y: 612, side: 'right' },
-      bls: { x: 448, y: 74, side: 'left' }, ascp: { x: 672, y: 74, side: 'right' },
-      ar: { x: 440, y: 664, side: 'left' }, en: { x: 560, y: 690, side: 'down' }, fr: { x: 680, y: 664, side: 'right' }
+      N, JL: { x: 492, y: 422 }, JLa: { x: 404, y: 282 }, JLb: { x: 404, y: 562 },
+      JR: { x: 908, y: 418 }, JRa: { x: 996, y: 282 }, JRb: { x: 996, y: 562 },
+      JG: { x: 700, y: 226 }, JS: { x: 700, y: 616 },
+      care: { x: 322, y: 128, side: 'left' }, veni: { x: 252, y: 266, side: 'left' }, proc: { x: 236, y: 424, side: 'left' },
+      poct: { x: 252, y: 580, side: 'left' }, epic: { x: 322, y: 716, side: 'left' },
+      qc: { x: 1078, y: 128, side: 'right' }, safe: { x: 1148, y: 266, side: 'right' }, think: { x: 1164, y: 420, side: 'right' },
+      time: { x: 1148, y: 580, side: 'right' }, team: { x: 1078, y: 716, side: 'right' },
+      bls: { x: 586, y: 92, side: 'left' }, ascp: { x: 814, y: 92, side: 'right' },
+      ar: { x: 592, y: 748, side: 'left' }, en: { x: 700, y: 772, side: 'down' }, fr: { x: 808, y: 748, side: 'right' }
     };
     const E = (a, b, w, g) => ({ a, b, w, g });
     const edges = [
-      E('N', 'JL', 9, 'rose'), E('JL', 'JLa', 6, 'rose'), E('JLa', 'care', 3.6, 'rose'), E('JLa', 'veni', 3.6, 'rose'),
-      E('JL', 'proc', 4.4, 'rose'), E('JL', 'JLb', 6, 'rose'), E('JLb', 'poct', 3.6, 'rose'), E('JLb', 'epic', 3.6, 'rose'),
-      E('N', 'JR', 9, 'rose'), E('JR', 'JRa', 6, 'rose'), E('JRa', 'qc', 3.6, 'rose'), E('JRa', 'safe', 3.6, 'rose'),
-      E('JR', 'think', 4.4, 'rose'), E('JR', 'JRb', 6, 'rose'), E('JRb', 'time', 3.6, 'rose'), E('JRb', 'team', 3.6, 'rose'),
-      E('N', 'JG', 7, 'gold'), E('JG', 'bls', 4, 'gold'), E('JG', 'ascp', 4, 'gold'),
-      E('N', 'JS', 7, 'sage'), E('JS', 'ar', 4, 'sage'), E('JS', 'en', 4, 'sage'), E('JS', 'fr', 3.4, 'sage-soft')
+      E('N', 'JL', 11, 'rose'), E('JL', 'JLa', 7, 'rose'), E('JLa', 'care', 4.2, 'rose'), E('JLa', 'veni', 4.2, 'rose'),
+      E('JL', 'proc', 5, 'rose'), E('JL', 'JLb', 7, 'rose'), E('JLb', 'poct', 4.2, 'rose'), E('JLb', 'epic', 4.2, 'rose'),
+      E('N', 'JR', 11, 'rose'), E('JR', 'JRa', 7, 'rose'), E('JRa', 'qc', 4.2, 'rose'), E('JRa', 'safe', 4.2, 'rose'),
+      E('JR', 'think', 5, 'rose'), E('JR', 'JRb', 7, 'rose'), E('JRb', 'time', 4.2, 'rose'), E('JRb', 'team', 4.2, 'rose'),
+      E('N', 'JG', 9, 'gold'), E('JG', 'bls', 4.8, 'gold'), E('JG', 'ascp', 4.8, 'gold'),
+      E('N', 'JS', 9, 'sage'), E('JS', 'ar', 4.6, 'sage'), E('JS', 'en', 4.6, 'sage'), E('JS', 'fr', 3.8, 'sage-soft')
     ];
-    // vessels that join related skills
-    const merges = [['veni', 'proc', 'rose'], ['qc', 'safe', 'rose']];
-    return { W: 1120, H: 780, nodes, edges, merges, nucleus: 46, bend: 0.13 };
+    const merges = [];
+    // the 3D core: sphere radius and the canvas around it, in viewBox units
+    return { W: 1400, H: 840, nodes, edges, merges, R: 124, CV: 470, bend: 0.12 };
   }
 
   function phoneLayout(width) {
-    const W = Math.max(300, width), X = 34, LEAF = 92, ROW = 60;
+    const W = Math.max(300, width), X = 42, LEAF = 96, ROW = 60;
     const order = ['bls', 'ascp', 'care', 'veni', 'proc', 'poct', 'epic', 'qc', 'safe', 'think', 'time', 'team', 'ar', 'en', 'fr'];
-    const nodes = { N: { x: X, y: 40 } };
+    const nodes = { N: { x: X, y: 44 } };
     const edges = [];
-    let y = 116, prev = 'N', prevG = null;
+    let y = 128, prev = 'N', prevG = null;
     order.forEach((k, i) => {
       const g = byKey[k].dataset.g;
       if (prevG && g !== prevG && !(g === 'sage-soft' && prevG === 'sage')) y += 14;
@@ -87,25 +93,26 @@
       nodes[t] = { x: X + (i % 2 ? 3 : -3), y: y - 22 };
       nodes[k] = { x: LEAF, y, side: 'right' };
       const trunkG = g === 'sage-soft' ? 'sage' : g;
-      edges.push({ a: prev, b: t, w: Math.max(4.2, 8 - i * 0.25), g: trunkG });
-      edges.push({ a: t, b: k, w: 3, g });
+      edges.push({ a: prev, b: t, w: Math.max(4.6, 8.6 - i * 0.25), g: trunkG });
+      edges.push({ a: t, b: k, w: 3.2, g });
       prev = t; prevG = g; y += ROW;
     });
-    return { W, H: y - ROW + 46, nodes, edges, merges: [], nucleus: 30, bend: 0.12 };
+    return { W, H: y - ROW + 46, nodes, edges, merges: [], R: 32, CV: 132, bend: 0.12 };
   }
 
-  let L = null, edgeEls = [], kids = {}, parentOf = {}, grown = false, particles = [], raf = 0, emitAt = 0, mode = '';
-  const edgeKey = (e) => e.a + '>' + e.b;
-
-  function curve(A, B, bend) {
-    const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1;
-    const px = -dy / len, py = dx / len;
-    const s = (rand() < 0.5 ? -1 : 1) * len * bend * (0.6 + rand() * 0.6);
-    const c1 = { x: A.x + dx * 0.36 + px * s, y: A.y + dy * 0.36 + py * s };
-    const c2 = { x: A.x + dx * 0.72 + px * s * 0.45, y: A.y + dy * 0.72 + py * s * 0.45 };
-    return `M${A.x.toFixed(1)} ${A.y.toFixed(1)}C${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${c2.x.toFixed(1)} ${c2.y.toFixed(1)} ${B.x.toFixed(1)} ${B.y.toFixed(1)}`;
-  }
+  let L = null, recs = [], kids = {}, parentOf = {}, depthOf = {}, mode = '', grown = false, growT0 = 0;
+  let particles = [], emitAt = 0, raf = 0, glintT = 0;
+  const cur = {};   // where each node is drawn right now (moves during the entrance)
   const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeOut = (k) => 1 - Math.pow(1 - k, 3);
+  const f1 = (v) => v.toFixed(1);
+
+  function curveD(A, B, s) {
+    const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1;
+    const px = -dy / len, py = dx / len, o = s * len;
+    return `M${f1(A.x)} ${f1(A.y)}C${f1(A.x + dx * 0.36 + px * o)} ${f1(A.y + dy * 0.36 + py * o)} ${f1(A.x + dx * 0.72 + px * o * 0.45)} ${f1(A.y + dy * 0.72 + py * o * 0.45)} ${f1(B.x)} ${f1(B.y)}`;
+  }
 
   function build() {
     seed = 7;
@@ -116,64 +123,63 @@
     tree.style.aspectRatio = `${L.W} / ${L.H}`;
     svg.innerHTML = '';
     const defs = el('defs', {}, svg);
-    const ng = el('radialGradient', { id: 'nucFill', cx: '40%', cy: '34%', r: '70%' }, defs);
-    [['0', '#ffffff'], ['.55', '#fde3ec'], ['1', '#f3adc6']].forEach(([o, c]) => el('stop', { offset: o, 'stop-color': c }, ng));
     const pg = el('radialGradient', { id: 'partGlow' }, defs);
     [['0', '#ffffff', 1], ['.35', '#ffe9f1', 0.9], ['1', '#f7b8cd', 0]].forEach(([o, c, a]) => el('stop', { offset: o, 'stop-color': c, 'stop-opacity': a }, pg));
+    Object.entries(MAT).forEach(([name, m]) => {
+      const bg = el('radialGradient', { id: 'bead-' + name, cx: '36%', cy: '30%', r: '75%' }, defs);
+      m.bead.forEach((c, i) => el('stop', { offset: [0, 0.45, 1][i], 'stop-color': c }, bg));
+    });
+
+    // the core sits over the middle of the tree
+    const N = L.nodes.N;
+    coreCv.style.left = (N.x / L.W * 100) + '%';
+    coreCv.style.top = (N.y / L.H * 100) + '%';
+    coreCv.style.width = (L.CV / L.W * 100) + '%';
+
+    // a drawn nucleus, only shown if WebGL is not available
+    const flat = el('g', { class: 'nucleus2d' }, svg);
+    el('circle', { cx: N.x, cy: N.y, r: L.R * 0.8, fill: 'url(#bead-rose)' }, flat);
 
     const gEdges = el('g', {}, svg);
-    edgeEls = []; kids = {}; parentOf = {};
-    const depth = {};
-    depth.N = 0;
-    L.edges.forEach((e) => { depth[e.b] = (depth[e.a] || 0) + 1; (kids[e.a] = kids[e.a] || []).push(e); parentOf[e.b] = e; });
-    L.edges.forEach((e) => {
-      const A = L.nodes[e.a], B = L.nodes[e.b], c = COLORS[e.g];
+    const gBeads = el('g', {}, svg);
+    el('g', { class: 'parts' }, svg);
+    recs = []; kids = {}; parentOf = {}; depthOf = { N: 0 };
+    L.edges.forEach((e) => { depthOf[e.b] = depthOf[e.a] + 1; (kids[e.a] = kids[e.a] || []).push(e); parentOf[e.b] = e; });
+    L.edges.forEach((e, i) => {
+      const m = MAT[e.g];
       const g = el('g', { class: 'edge' }, gEdges);
-      g.style.setProperty('--w', e.w);
-      const d = curve(A, B, L.bend);
-      const glow = el('path', { d, class: 'glow', stroke: c.glow, 'stroke-width': e.w * 3.4, opacity: 0.38 }, g);
-      const main = el('path', { d, class: 'main', stroke: c.main, 'stroke-width': e.w }, g);
-      const hl = el('path', { d, class: 'hl', stroke: c.hl, 'stroke-width': Math.max(0.8, e.w * 0.2), opacity: 0.5 }, g);
-      const paths = [glow, main, hl];
-      // a few fine root hairs off the thicker vessels
-      if (e.w >= 6) {
-        const len = main.getTotalLength();
-        for (let h = 0; h < 2; h++) {
-          const p = main.getPointAtLength(len * (0.35 + h * 0.3));
-          const ang = rand() * Math.PI * 2, r = 10 + rand() * 10;
-          const q = { x: p.x + Math.cos(ang) * r, y: p.y + Math.sin(ang) * r };
-          paths.push(el('path', { d: `M${p.x.toFixed(1)} ${p.y.toFixed(1)}Q${(p.x + q.x) / 2 + 5} ${(p.y + q.y) / 2 - 4} ${q.x.toFixed(1)} ${q.y.toFixed(1)}`, stroke: c.main, 'stroke-width': 1.4, opacity: 0.6 }, g));
-        }
-      }
-      const rec = { e, g, main, paths, len: main.getTotalLength(), depth: depth[e.a] };
-      edgeEls.push(rec);
+      const grad = el('linearGradient', { id: 'eg' + i, gradientUnits: 'userSpaceOnUse' }, defs);
+      if (m.stops) m.stops.forEach((c, j) => el('stop', { offset: j / (m.stops.length - 1), 'stop-color': c }, grad));
+      else { el('stop', { offset: 0, 'stop-color': m.a }, grad); el('stop', { offset: 1, 'stop-color': m.b }, grad); }
+      const w = e.w;
+      const P = (cls, attrs) => el('path', Object.assign({ class: cls, pathLength: 1 }, attrs), g);
+      const paths = [
+        P('glow', { stroke: m.glow, 'stroke-width': w * 3, opacity: 0.3 }),
+        P('rim', { stroke: m.rim, 'stroke-width': w * 1.32, opacity: m.rimA }),
+        P('body', { stroke: `url(#eg${i})`, 'stroke-width': w, opacity: 0.9 }),
+        P('vein', { stroke: m.vein, 'stroke-width': Math.max(0.6, w * 0.16), opacity: m.veinA }),
+        P('spec', { stroke: '#fff', 'stroke-width': Math.max(0.8, w * 0.24), opacity: 0.75, transform: `translate(${f1(-w * 0.14)} ${f1(-w * 0.2)})` })
+      ];
+      let glint = null;
+      if (e.g === 'gold') glint = P('glint', { stroke: '#fffaf0', 'stroke-width': Math.max(1, w * 0.42), opacity: 0.95, 'stroke-dasharray': '0.07 1.4' });
+      if (glint) paths.push(glint);
+      const s = (rand() < 0.5 ? -1 : 1) * L.bend * (0.6 + rand() * 0.6);
+      recs.push({ e, g, grad, paths, glint, main: paths[2], s, len: 0, depth: depthOf[e.a], prog: 0 });
     });
     (L.merges || []).forEach(([a, b, gname]) => {
-      const A = L.nodes[a], B = L.nodes[b], c = COLORS[gname];
-      const mid = { x: (A.x + B.x) / 2 + (A.x < L.W / 2 ? 34 : -34), y: (A.y + B.y) / 2 };
+      const m = MAT[gname];
       const g = el('g', { class: 'edge merge' }, gEdges);
-      g.style.setProperty('--w', 2);
-      const d = `M${A.x} ${A.y}Q${mid.x} ${mid.y} ${B.x} ${B.y}`;
-      const paths = [el('path', { d, stroke: c.glow, 'stroke-width': 6, opacity: 0.35 }, g), el('path', { d, class: 'main', stroke: c.main, 'stroke-width': 1.6, opacity: 0.5 }, g)];
-      edgeEls.push({ e: { a, b, merge: true }, g, main: paths[1], paths, len: paths[1].getTotalLength(), depth: 3 });
+      const paths = [el('path', { stroke: m.glow, 'stroke-width': 6, opacity: 0.3, pathLength: 1 }, g), el('path', { class: 'body', stroke: m.a, 'stroke-width': 1.6, opacity: 0.45, pathLength: 1 }, g)];
+      recs.push({ e: { a, b, merge: true, g: gname }, g, paths, main: paths[1], s: 0, len: 0, depth: 3, prog: 0 });
+    });
+    // glass beads where branches split
+    Object.keys(L.nodes).forEach((k) => {
+      if (k === 'N' || byKey[k] || !kids[k]) return;
+      const e = parentOf[k];
+      const b = el('circle', { class: 'bead', r: f1(e.w * 0.78), fill: `url(#bead-${e.g})` }, gBeads);
+      b.dataset.k = k;
     });
 
-    // nucleus with its flask
-    const N = L.nodes.N, R = L.nucleus;
-    el('circle', { cx: N.x, cy: N.y, r: R * 1.7, fill: '#fbd9e6', opacity: 0.35 }, svg);
-    el('circle', { class: 'nucleus-ring', cx: N.x, cy: N.y, r: R, fill: 'none', stroke: '#e7a3bd', 'stroke-width': 2, opacity: 0 }, svg);
-    const core = el('g', { class: 'nucleus-core' }, svg);
-    el('circle', { cx: N.x, cy: N.y, r: R, fill: 'url(#nucFill)' }, core);
-    const s = R / 46;
-    const fl = el('g', { transform: `translate(${N.x - 18 * s} ${N.y - 22 * s}) scale(${s})`, fill: 'none', stroke: '#8f2a52', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, core);
-    el('path', { d: 'M13 2h10M15 2v12L4 36a3 3 0 0 0 2.7 4.3h22.6A3 3 0 0 0 32 36L21 14V2', fill: '#fff' }, fl);
-    el('path', { d: 'M8.6 27h18.8L32 36a3 3 0 0 1-2.7 4.3H6.7A3 3 0 0 1 4 36Z', fill: '#e0709a', stroke: 'none' }, fl);
-    el('path', { d: 'M15 2v12L4 36a3 3 0 0 0 2.7 4.3h22.6A3 3 0 0 0 32 36L21 14V2' }, fl);
-    el('circle', { cx: 14, cy: 33, r: 1.6, fill: '#fff', stroke: 'none' }, fl);
-    el('circle', { cx: 20, cy: 30.5, r: 1.1, fill: '#fff', stroke: 'none' }, fl);
-    el('g', { class: 'parts' }, svg);
-
-    // place the labels on their branch ends
     items.forEach((li) => {
       const n = L.nodes[li.dataset.k];
       li.style.left = (n.x / L.W * 100) + '%';
@@ -182,84 +188,183 @@
       li.classList.add(n.side);
     });
 
-    if (grown || reduce) { edgeEls.forEach((r) => r.paths.forEach((p) => { p.style.strokeDasharray = ''; })); items.forEach((li) => li.classList.add('shown')); }
-    else edgeEls.forEach((r) => r.paths.forEach((p) => { const l = p.getTotalLength(); p.style.strokeDasharray = l; p.style.strokeDashoffset = l; }));
+    if (grown || reduce) { recs.forEach((r) => (r.prog = 1)); items.forEach((li) => li.classList.add('shown')); }
+    place(performance.now());
   }
 
+  // node positions for the current moment of the entrance: each child stretches out from its parent as its branch grows
+  function place() {
+    const N = L.nodes.N;
+    cur.N = { x: N.x, y: N.y };
+    const order = L.edges.slice().sort((a, b) => depthOf[a.a] - depthOf[b.a]);
+    const byEdge = new Map(recs.map((r) => [r.e, r]));
+    order.forEach((e) => {
+      const r = byEdge.get(e), A = L.nodes[e.a], B = L.nodes[e.b], a = cur[e.a];
+      const k = 0.34 + 0.66 * easeOut(r.prog);
+      cur[e.b] = { x: a.x + (B.x - A.x) * k, y: a.y + (B.y - A.y) * k };
+    });
+    recs.forEach((r) => {
+      let A = cur[r.e.a]; const B = cur[r.e.b];
+      // the main branches start just under the rim of the glass core, not inside it
+      if (r.e.a === 'N') { const dx = B.x - A.x, dy = B.y - A.y, l = Math.hypot(dx, dy) || 1; A = { x: A.x + dx / l * L.R * 0.86, y: A.y + dy / l * L.R * 0.86 }; }
+      let d;
+      if (r.e.merge) {
+        const mid = { x: (A.x + B.x) / 2 + (A.x < L.W / 2 ? 34 : -34), y: (A.y + B.y) / 2 };
+        d = `M${f1(A.x)} ${f1(A.y)}Q${f1(mid.x)} ${f1(mid.y)} ${f1(B.x)} ${f1(B.y)}`;
+      } else {
+        d = curveD(A, B, r.s);
+        r.grad.setAttribute('x1', f1(A.x)); r.grad.setAttribute('y1', f1(A.y)); r.grad.setAttribute('x2', f1(B.x)); r.grad.setAttribute('y2', f1(B.y));
+      }
+      const shown = easeOut(r.prog);
+      r.paths.forEach((p) => {
+        p.setAttribute('d', d);
+        if (p === r.glint) return;
+        if (shown >= 1) { p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; }
+        else { p.style.strokeDasharray = '1 1'; p.style.strokeDashoffset = (1 - shown).toFixed(4); }
+      });
+      r.len = r.main.getTotalLength();
+    });
+    svg.querySelectorAll('.bead').forEach((b) => {
+      const k = b.dataset.k, p = cur[k], r = recs.find((x) => x.e === parentOf[k]);
+      b.setAttribute('cx', f1(p.x)); b.setAttribute('cy', f1(p.y));
+      b.setAttribute('opacity', clamp((r.prog - 0.7) / 0.3, 0, 1).toFixed(2));
+    });
+  }
+
+  // ---- entrance ----
+  const SEL_PETALS = new Set(['care', 'think', 'bls', 'en', 'team']);
   function grow() {
     if (grown) return;
     grown = true;
-    tree.classList.add('grown');
-    const per = mode === 'phone' ? 110 : 190, dur = mode === 'phone' ? 380 : 560;
-    edgeEls.forEach((r) => {
-      const delay = 380 + r.depth * per;
-      r.paths.forEach((p) => {
-        const l = p.getTotalLength();
-        const a = p.animate([{ strokeDashoffset: l }, { strokeDashoffset: 0 }], { duration: dur, delay, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'forwards' });
-        a.onfinish = () => { p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; a.cancel(); };
+    tree.dataset.wake = '1';
+    if (window.skillCore) window.skillCore.wake();
+    growT0 = performance.now();
+    const per = mode === 'phone' ? 140 : 300, dur = mode === 'phone' ? 520 : 780, lead = mode === 'phone' ? 260 : 480;
+    recs.forEach((r) => { r.start = lead + r.depth * per; r.dur = r.e.merge ? 900 : dur; r.shown = false; });
+    function frame(now) {
+      const t = now - growT0;
+      let busy = false;
+      recs.forEach((r) => {
+        r.prog = r.start == null ? 1 : clamp((t - r.start) / r.dur, 0, 1);
+        if (r.prog < 1) busy = true;
+        const li = byKey[r.e.b];
+        if (li && !r.shown && r.prog >= 0.92) {
+          r.shown = true; li.classList.add('shown');
+          if (SEL_PETALS.has(li.dataset.k) && window.petalsAt) {
+            const b = tree.getBoundingClientRect(), p = cur[r.e.b];
+            window.petalsAt(b.left + p.x / L.W * b.width, b.top + p.y / L.H * b.height, 3);
+          }
+        }
       });
-      const li = byKey[r.e.b];
-      if (li) setTimeout(() => li.classList.add('shown'), delay + dur * 0.7);
-    });
-    const total = 380 + 4 * per + dur;
-    setTimeout(() => { if (!reduce) startParticles(); }, total);
+      place();
+      if (busy) requestAnimationFrame(frame);
+      else startLoop();
+    }
+    requestAnimationFrame(frame);
   }
 
-  // lights that travel out along the branches and split where a branch splits
-  function spawn(edgeRec, t) {
-    const g = svg.querySelector('.parts');
-    const halo = el('circle', { r: 6, fill: 'url(#partGlow)' }, g);
-    particles.push({ rec: edgeRec, s: 0, el: halo, born: t });
+  // ---- lights that travel out along the branches and split where a branch splits ----
+  const recOf = (e) => recs.find((r) => r.e === e);
+  function spawn(rec, opts = {}) {
+    const halo = el('circle', { r: opts.r || 6, fill: 'url(#partGlow)' }, svg.querySelector('.parts'));
+    particles.push({ rec, s: 0, el: halo, path: opts.path || null, speed: opts.speed || 0, hero: !!opts.hero });
   }
-  const recOf = (e) => edgeEls.find((r) => r.e === e);
   function step(now) {
     const t = now / 1000;
     if (!step.last) step.last = t;
     const dt = Math.min(0.05, t - step.last); step.last = t;
     if (t > emitAt) {
-      const roots = (kids.N || []).map(recOf);
-      spawn(roots[(Math.random() * roots.length) | 0], t);
-      emitAt = t + (mode === 'phone' ? 1.6 : 0.55);
+      // a burst from the core down every main branch at once
+      (kids.N || []).forEach((e) => spawn(recOf(e)));
+      emitAt = t + (mode === 'phone' ? 3.2 : 2.4);
     }
-    const speed = mode === 'phone' ? 110 : 150;
+    const base = mode === 'phone' ? 110 : 170;
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
-      p.s += speed * dt;
+      p.s += (p.speed || base) * dt;
       if (p.s >= p.rec.len) {
-        const next = (kids[p.rec.e.b] || []).map(recOf);
         p.el.remove(); particles.splice(i, 1);
-        next.forEach((r) => spawn(r, t));
+        if (p.path) { const nx = p.path.shift(); if (nx) spawn(nx, { path: p.path, speed: p.speed, r: 9, hero: true }); }
+        else (kids[p.rec.e.b] || []).forEach((e) => spawn(recOf(e)));
         continue;
       }
       const pt = p.rec.main.getPointAtLength(p.s);
-      const k = p.s / p.rec.len;
-      const leaf = !kids[p.rec.e.b];
-      p.el.setAttribute('cx', pt.x.toFixed(1)); p.el.setAttribute('cy', pt.y.toFixed(1));
-      p.el.setAttribute('opacity', (Math.min(1, p.s / 14) * (leaf ? 1 - Math.max(0, k - 0.7) / 0.3 : 1) * 0.9).toFixed(2));
+      const k = p.s / p.rec.len, leaf = !kids[p.rec.e.b];
+      p.el.setAttribute('cx', f1(pt.x)); p.el.setAttribute('cy', f1(pt.y));
+      p.el.setAttribute('opacity', (Math.min(1, p.s / 14) * (leaf && !p.hero ? 1 - Math.max(0, k - 0.7) / 0.3 : 1) * (p.hero ? 1 : 0.85)).toFixed(2));
     }
+    // a glint slides along the gold
+    glintT = (glintT + dt * 0.28) % 1;
+    recs.forEach((r) => { if (r.glint) r.glint.style.strokeDashoffset = (1.2 - glintT * 2.6).toFixed(3); });
     raf = requestAnimationFrame(step);
   }
-  let partsOn = false;
-  function startParticles() {
-    partsOn = true;
-    whileVisible(tree, () => { if (!raf && partsOn) { step.last = 0; raf = requestAnimationFrame(step); } }, () => { cancelAnimationFrame(raf); raf = 0; });
+  let loopOn = false;
+  function startLoop() {
+    if (loopOn || reduce) return;
+    loopOn = true;
+    whileVisible(tree, () => { if (!raf) { step.last = 0; raf = requestAnimationFrame(step); } }, () => { cancelAnimationFrame(raf); raf = 0; });
   }
 
-  // light the way back to the nucleus
+  // ---- pointing at a skill ----
+  function pathTo(k) { const out = []; let e = parentOf[k]; while (e) { out.unshift(recOf(e)); e = parentOf[e.a]; } return out; }
   function light(li, on) {
     tree.classList.toggle('dim', on);
-    edgeEls.forEach((r) => r.g.classList.remove('lit'));
+    recs.forEach((r) => r.g.classList.remove('lit'));
     items.forEach((x) => x.classList.remove('lit'));
     if (!on) return;
     li.classList.add('lit');
-    let e = parentOf[li.dataset.k];
-    while (e) { const r = recOf(e); r && r.g.classList.add('lit'); e = parentOf[e.a]; }
+    const chain = pathTo(li.dataset.k);
+    chain.forEach((r) => r.g.classList.add('lit'));
+    if (grown && !reduce && chain.length) {
+      const rest = chain.slice(1);
+      spawn(chain[0], { path: rest, speed: mode === 'phone' ? 320 : 460, r: 9, hero: true });
+      if (window.skillCore) window.skillCore.pulse();
+    }
+  }
+
+  // 3D lift on damped springs: forward on Z, a little larger, turning toward the pointer
+  const springs = new Map();
+  let springRaf = 0;
+  function springTick(now) {
+    let moving = false;
+    springs.forEach((s, li) => {
+      const dt = Math.min(0.033, (now - (s.last || now)) / 1000) || 1 / 60; s.last = now;
+      ['z', 'sc', 'rx', 'ry'].forEach((k) => {
+        const K = k === 'sc' ? 260 : 170, C = k === 'sc' ? 22 : 20;
+        const a = K * (s.t[k] - s.v[k]) - C * s.vel[k];
+        s.vel[k] += a * dt; s.v[k] += s.vel[k] * dt;
+        if (Math.abs(s.t[k] - s.v[k]) > 0.002 || Math.abs(s.vel[k]) > 0.002) moving = true;
+      });
+      const inn = li.firstElementChild;
+      inn.style.transform = `translateZ(${s.v.z.toFixed(2)}px) rotateX(${s.v.rx.toFixed(2)}deg) rotateY(${s.v.ry.toFixed(2)}deg) scale(${s.v.sc.toFixed(4)})`;
+      inn.style.setProperty('--hx', (36 + s.v.ry * 2.2).toFixed(1) + '%');
+      inn.style.setProperty('--hy', (30 - s.v.rx * 2.2).toFixed(1) + '%');
+    });
+    springRaf = moving ? requestAnimationFrame(springTick) : 0;
+  }
+  function springOf(li) {
+    if (!springs.has(li)) springs.set(li, { v: { z: 0, sc: 1, rx: 0, ry: 0 }, vel: { z: 0, sc: 0, rx: 0, ry: 0 }, t: { z: 0, sc: 1, rx: 0, ry: 0 } });
+    return springs.get(li);
+  }
+  function aim(li, on, e) {
+    if (reduce) return;
+    const s = springOf(li);
+    if (on) {
+      s.t.z = 26; s.t.sc = 1.06;
+      if (e && e.clientX != null) {
+        const r = li.firstElementChild.getBoundingClientRect();
+        s.t.ry = clamp(((e.clientX - r.left) / r.width - 0.5) * 2, -1, 1) * 9;
+        s.t.rx = clamp(((e.clientY - r.top) / r.height - 0.5) * 2, -1, 1) * -9;
+      }
+    } else { s.t.z = 0; s.t.sc = 1; s.t.rx = 0; s.t.ry = 0; }
+    if (!springRaf) springRaf = requestAnimationFrame(springTick);
   }
   items.forEach((li) => {
-    li.addEventListener('pointerenter', () => light(li, true));
-    li.addEventListener('pointerleave', () => light(li, false));
-    li.addEventListener('focus', () => light(li, true));
-    li.addEventListener('blur', () => light(li, false));
+    li.addEventListener('pointerenter', (e) => { light(li, true); if (e.pointerType !== 'touch') aim(li, true, e); });
+    li.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') aim(li, true, e); });
+    li.addEventListener('pointerleave', () => { light(li, false); aim(li, false); });
+    li.addEventListener('focus', () => { light(li, true); aim(li, true); });
+    li.addEventListener('blur', () => { light(li, false); aim(li, false); });
   });
 
   build();
@@ -272,7 +377,7 @@
     if (want !== mode || mode === 'phone') { particles.forEach((p) => p.el.remove()); particles = []; build(); }
   }).observe(tree);
 
-  if (reduce) { tree.classList.add('grown'); return; }
-  const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); grow(); } }, { threshold: 0.25 });
+  if (reduce) { tree.classList.add('grown'); tree.dataset.wake = '1'; return; }
+  const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); grow(); } }, { threshold: 0.3 });
   io.observe(tree);
 })();

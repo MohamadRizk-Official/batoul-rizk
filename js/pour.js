@@ -25,7 +25,7 @@
     railX = left + gut * 0.5;
     const small = gut < 70;
     L = small ? 44 : 66; TW = small ? 15 : 19;
-    mouth0 = { x: railX + (small ? 2 : -2), y: 44 };
+    mouth0 = { x: railX + (small ? 2 : -2), y: 64 };
     center = { x: mouth0.x - Math.sin(TILT) * L / 2, y: mouth0.y + Math.cos(TILT) * L / 2 };
     const top = r.top;
     nodes = jobs.map((j, i) => ({ y: j.getBoundingClientRect().top - top + 32, r: nodes[i] ? nodes[i].r : 0, v: nodes[i] ? nodes[i].v : 0 }));
@@ -56,7 +56,7 @@
     const box = cv.getBoundingClientRect();
 
     // how far the tube has tipped, and how far the stream has run
-    const tiltK = smooth(clamp((vh * 0.82 - (box.top + 96)) / 150, 0, 1));
+    const tiltK = smooth(clamp((vh * 0.82 - (box.top + 80)) / 150, 0, 1));
     const thetaTarget = TILT * tiltK;
     theta = reduce ? thetaTarget : theta + (thetaTarget - theta) * (1 - Math.pow(0.82, dt * 60));
     const pouring = theta > TILT * 0.8;

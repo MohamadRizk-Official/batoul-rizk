@@ -78,39 +78,55 @@
       </div>
       <div class="about-grid">
         <p class="pull" data-wipe>Most patients never see the lab, but <em>almost every diagnosis passes through it.</em> That is the part of medicine I fell in love with.</p>
-        <div class="lab" data-wipe style="--n:1" role="img" aria-label="A laboratory bench: a pipette lets a drop of blood fall into a specimen tube, beside a microscope, a petri dish, a slide and a rack of blood tubes.">
-          <div class="lab-layer lab-back"><img src="img/lab-back.webp" alt="" width="450" height="570"></div>
-          <div class="lab-layer lab-front">
-            <img src="img/lab-front.webp" alt="" width="1536" height="1024">
-            <svg viewBox="0 0 1536 1024" aria-hidden="true">
-              <defs>
-                <radialGradient id="dropFill" cx="36%" cy="32%" r="72%">
-                  <stop offset="0" stop-color="#e0485f"/><stop offset=".5" stop-color="#a8132f"/><stop offset="1" stop-color="#6c0718"/>
-                </radialGradient>
-                <clipPath id="tubeIn"><path d="M944 548H1056V800A56 56 0 0 1 944 800Z"/></clipPath>
-                <clipPath id="clipTube"><path d="M930 430H1070V810A70 70 0 0 1 930 810Z"/></clipPath>
-                <clipPath id="clipDish"><ellipse cx="528" cy="786" rx="150" ry="44"/></clipPath>
-                <clipPath id="clipRack"><rect x="1132" y="436" width="300" height="290" rx="22"/></clipPath>
-                <clipPath id="clipSlide"><path d="M1102 806 1482 826 1462 924 1094 902Z"/></clipPath>
-                <linearGradient id="sheenGrad" x1="0" x2="1" y1="0" y2="0">
-                  <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/>
-                  <stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset=".58" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-                </linearGradient>
-                <filter id="swirl" x="-40%" y="-40%" width="180%" height="180%">
-                  <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="2" seed="7" result="n"/>
-                  <feDisplacementMap in="SourceGraphic" in2="n" scale="30" xChannelSelector="R" yChannelSelector="G"/>
-                  <feGaussianBlur stdDeviation="2"/>
-                </filter>
-              </defs>
-              <g clip-path="url(#tubeIn)"><g class="diffuse" filter="url(#swirl)"></g><g class="ripples"></g></g>
-              <g clip-path="url(#clipTube)"><rect class="sheen" data-period="6.5" data-x0="860" data-x1="1140" x="0" y="400" width="140" height="460" fill="url(#sheenGrad)" opacity=".42"/></g>
-              <g clip-path="url(#clipDish)"><rect class="sheen" data-period="8.5" data-x0="330" data-x1="720" x="0" y="730" width="160" height="110" fill="url(#sheenGrad)" opacity=".5"/></g>
-              <g clip-path="url(#clipRack)"><rect class="sheen" data-period="9.5" data-x0="1060" data-x1="1440" x="0" y="420" width="150" height="320" fill="url(#sheenGrad)" opacity=".28"/></g>
-              <g clip-path="url(#clipSlide)"><rect class="sheen" data-period="7.5" data-x0="1020" data-x1="1480" x="0" y="790" width="150" height="150" fill="url(#sheenGrad)" opacity=".55"/></g>
-              <path class="forming" fill="url(#dropFill)" d=""/>
-              <ellipse class="falling" rx="0" ry="0" fill="url(#dropFill)"/>
-              <ellipse class="glint" rx="0" ry="0" fill="#fff" opacity=".7"/>
-            </svg>
+        <div class="lab" role="img" aria-label="A laboratory bench: a pipette lets a drop of blood fall into a specimen tube in a rack, beside a microscope, a petri dish, a slide and a rack of labeled blood tubes.">
+          <div class="lab-scene">
+            <img class="ly ly-bench" src="img/lab-bench.webp" alt="" width="1536" height="1024">
+            <div class="ly ly-back">
+              <img src="img/lab-back.webp" alt="" width="1536" height="1024">
+              <svg viewBox="0 0 1536 1024" aria-hidden="true">
+                <defs>
+                  <clipPath id="clipRack"><rect x="1000" y="482" width="340" height="270" rx="18"/></clipPath>
+                  <linearGradient id="sheenGrad" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/>
+                    <stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <g clip-path="url(#clipRack)"><rect class="sheen" data-period="9.5" data-x0="960" data-x1="1380" x="-999" y="470" width="150" height="300" fill="url(#sheenGrad)" opacity=".22"/></g>
+              </svg>
+            </div>
+            <div class="ly ly-mid">
+              <img src="img/lab-mid.webp" alt="" width="1536" height="1024">
+              <svg viewBox="0 0 1536 1024" aria-hidden="true">
+                <defs>
+                  <radialGradient id="dropFill" cx="36%" cy="30%" r="74%">
+                    <stop offset="0" stop-color="#e2425c"/><stop offset=".5" stop-color="#ad1430"/><stop offset="1" stop-color="#6e0819"/>
+                  </radialGradient>
+                  <clipPath id="liquid"><path d="M887 588H982V776A47.5 40 0 0 1 887 776Z"/></clipPath>
+                  <clipPath id="clipTube"><path d="M880 480H990V780A55 48 0 0 1 880 780Z"/></clipPath>
+                  <filter id="swirl" x="-40%" y="-40%" width="180%" height="180%">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="n"/>
+                    <feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/>
+                    <feGaussianBlur stdDeviation="1.6"/>
+                  </filter>
+                </defs>
+                <g clip-path="url(#liquid)"><g class="diffuse" filter="url(#swirl)"></g><g class="ripples"></g></g>
+                <g clip-path="url(#clipTube)"><rect class="sheen" data-period="6.5" data-x0="840" data-x1="1030" x="-999" y="470" width="110" height="360" fill="url(#sheenGrad)" opacity=".38"/></g>
+                <path class="forming" fill="url(#dropFill)" d=""/>
+                <ellipse class="falling" rx="0" ry="0" fill="url(#dropFill)"/>
+                <ellipse class="glint" rx="0" ry="0" fill="#fff" opacity=".75"/>
+              </svg>
+            </div>
+            <div class="ly ly-front">
+              <img src="img/lab-front.webp" alt="" width="1536" height="1024">
+              <svg viewBox="0 0 1536 1024" aria-hidden="true">
+                <defs>
+                  <clipPath id="clipDish"><ellipse cx="555" cy="758" rx="116" ry="46"/></clipPath>
+                  <clipPath id="clipSlide"><path d="M1012 862 1135 772 1320 798 1170 890Z"/></clipPath>
+                </defs>
+                <g clip-path="url(#clipDish)"><rect class="sheen" data-period="8.5" data-x0="400" data-x1="710" x="-999" y="700" width="130" height="120" fill="url(#sheenGrad)" opacity=".45"/></g>
+                <g clip-path="url(#clipSlide)"><rect class="sheen" data-period="7.5" data-x0="960" data-x1="1370" x="-999" y="760" width="140" height="140" fill="url(#sheenGrad)" opacity=".5"/></g>
+              </svg>
+            </div>
           </div>
         </div>
       </div>
@@ -236,7 +252,7 @@
       <div class="sec-head">
         <p class="eyebrow"><b>05</b>Skills</p>
         <h2 class="title ws">Skills and certifications</h2>
-        <p class="sub" data-wipe>Point at a skill to trace it back to the lab.</p>
+        <p class="sub" data-wipe>Point at a skill to trace it back to the core.</p>
       </div>
       <div class="tree-wrap">
         <div class="tree-silk" aria-hidden="true">
@@ -245,6 +261,7 @@
         </div>
         <div class="tree">
           <svg class="tree-svg" aria-hidden="true"></svg>
+          <canvas class="core3d" aria-hidden="true"></canvas>
           <ul class="skill-list" aria-label="Skills, certifications and languages">
             <li class="skill" data-k="care" data-g="rose" tabindex="0">Patient care and clinical support</li>
             <li class="skill" data-k="veni" data-g="rose" tabindex="0">Venipuncture and specimen collection</li>
@@ -269,83 +286,90 @@
 
   <!-- ============ Service ============ -->
   <section id="service" class="service">
+    <div class="wrap sec-head">
+      <p class="eyebrow"><b>06</b>Service</p>
+      <h2 class="title ws">Community and volunteer work</h2>
+    </div>
     <div class="story">
-      <div class="story-pin">
-        <div class="wrap sec-head">
-          <p class="eyebrow"><b>06</b>Service</p>
-          <h2 class="title ws">Community and volunteer work</h2>
-        </div>
-        <div class="story-stage">
-          <div class="story-track">
-            <svg class="ribbon" aria-hidden="true">
-              <defs>
-                <linearGradient id="silkA" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0" stop-color="#f9d3e1"/><stop offset=".38" stop-color="#f2b1c8"/><stop offset=".62" stop-color="#fde8f0"/><stop offset="1" stop-color="#e9a0bb"/>
-                </linearGradient>
-                <linearGradient id="silkV" x1="0" x2="1" y1="0" y2="0">
-                  <stop offset="0" stop-color="#f9d3e1"/><stop offset=".38" stop-color="#f2b1c8"/><stop offset=".62" stop-color="#fde8f0"/><stop offset="1" stop-color="#e9a0bb"/>
-                </linearGradient>
-              </defs>
-              <path class="r-back" fill="#f4c2d4" opacity=".5"/>
-              <path class="r-main" opacity=".95"/>
-              <path class="r-shine" fill="#fff" opacity=".55"/>
-            </svg>
-            <article class="panel top">
-              <div class="art"><svg viewBox="0 0 160 160" aria-hidden="true">
-                <defs><linearGradient id="tentG" x1="0" x2="1"><stop offset="0" stop-color="#f6b8cd"/><stop offset="1" stop-color="#e27a9f"/></linearGradient></defs>
-                <ellipse cx="80" cy="128" rx="58" ry="8" fill="#f6d3df"/>
-                <path d="M30 124 80 46l50 78Z" fill="url(#tentG)"/><path d="M80 46 64 124h32Z" fill="#c93f73" opacity=".9"/>
-                <path d="M80 46 74 124" stroke="#fff" stroke-width="2" opacity=".5"/>
-                <path d="M80 46V30" stroke="#b8325f" stroke-width="3" stroke-linecap="round"/><path d="M80 30l14 5-14 5Z" fill="#e7b54f"/>
-                <path d="M118 38l3 6 6.6 1-4.8 4.6 1.2 6.6-6-3.1-6 3.1 1.2-6.6-4.8-4.6 6.6-1Z" fill="#e9c46a"/>
-                <circle cx="38" cy="44" r="3" fill="#f3c6d6"/><circle cx="136" cy="76" r="2.4" fill="#f3c6d6"/>
-              </svg></div>
-              <div class="copy"><h3>Girl Scouts Leader</h3><p>Mentors young girls through leadership, teamwork, community service and educational activities that build confidence and responsibility.</p></div>
-            </article>
-            <article class="panel bottom">
-              <div class="art"><svg viewBox="0 0 160 160" aria-hidden="true">
-                <defs><radialGradient id="globeG" cx="38%" cy="32%"><stop offset="0" stop-color="#fff2f6"/><stop offset="1" stop-color="#f0a3bf"/></radialGradient></defs>
-                <circle cx="80" cy="80" r="50" fill="url(#globeG)"/>
-                <path d="M30 80h100M80 30c-20 22-20 78 0 100M80 30c20 22 20 78 0 100M37 56h86M37 104h86" stroke="#fff" stroke-width="2.4" fill="none" opacity=".85"/>
-                <path d="M80 114c-14-10-24-18-24-29 0-7 5-12 11-12 5 0 9 3 13 8 4-5 8-8 13-8 6 0 11 5 11 12 0 11-10 19-24 29Z" fill="#c93f73"/>
-                <path d="M66 80c2-3 5-4 8-3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/>
-              </svg></div>
-              <div class="copy"><h3>Medical Mission Fundraiser</h3><p>Helped raise money for hospitals, medical supplies and patient care programs in countries with limited resources.</p></div>
-            </article>
-            <article class="panel top">
-              <div class="art"><svg viewBox="0 0 160 160" aria-hidden="true">
-                <defs><linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#f3a9c4"/></linearGradient></defs>
-                <rect x="20" y="58" width="44" height="44" rx="10" fill="#fbe3ec"/><circle cx="42" cy="80" r="9" fill="#fff"/><circle cx="42" cy="80" r="4" fill="#e0709a"/>
-                <path d="M64 74h30v12H64Z" fill="url(#beam)"/>
-                <rect x="94" y="44" width="26" height="76" rx="6" fill="#fff"/><rect x="97" y="72" width="20" height="45" rx="4" fill="#f1a7c1"/>
-                <path d="M98 50v62" stroke="#fde8f0" stroke-width="3" stroke-linecap="round"/>
-                <path d="M126 70c4-6 8 6 12 0s8 6 12 0" stroke="#c93f73" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-                <path d="M126 92c4-6 8 6 12 0s8 6 12 0" stroke="#e7a3bd" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-              </svg></div>
-              <div class="copy"><h3>MLS Community Service</h3><p>Taught high school students about laboratory science careers and instruments at Wayne State, including a spectrophotometry demonstration.</p></div>
-            </article>
-            <article class="panel bottom">
-              <div class="art"><svg viewBox="0 0 160 160" aria-hidden="true">
-                <ellipse cx="80" cy="124" rx="60" ry="7" fill="#f6d3df"/>
-                <rect x="26" y="98" width="108" height="16" rx="5" fill="#f3c6d6"/>
-                <g fill="#fff"><rect x="40" y="46" width="18" height="72" rx="9"/><rect x="71" y="36" width="18" height="82" rx="9"/><rect x="102" y="52" width="18" height="66" rx="9"/></g>
-                <rect x="43" y="80" width="12" height="35" rx="6" fill="#d4528a"/><rect x="74" y="64" width="12" height="51" rx="6" fill="#e0709a"/><rect x="105" y="86" width="12" height="29" rx="6" fill="#b8325f"/>
-                <rect x="38" y="36" width="22" height="12" rx="3" fill="#c9a3d9"/><rect x="69" y="26" width="22" height="12" rx="3" fill="#f3a9c4"/><rect x="100" y="42" width="22" height="12" rx="3" fill="#c9a3d9"/>
-              </svg></div>
-              <div class="copy"><h3>Applebaum Open House</h3><p>Walked prospective students through Medical Laboratory Science lab stations at Wayne State: specimen types, diagnostic testing and reading results.</p></div>
-            </article>
-            <article class="panel top">
-              <div class="art"><svg viewBox="0 0 160 160" aria-hidden="true">
-                <path d="M22 128c22-8 32-30 58-30s38 18 58 10" stroke="#f3c6d6" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="1 11"/>
-                <path d="M80 108c-16-18-27-31-27-46a27 27 0 0 1 54 0c0 15-11 28-27 46Z" fill="#e0709a"/>
-                <path d="M66 50c3-6 9-9 15-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
-                <circle cx="80" cy="62" r="10" fill="#fff"/><circle cx="22" cy="128" r="5" fill="#c93f73"/>
-              </svg></div>
-              <div class="copy"><h3>Tour Guide, Mortuary Science Event</h3><p>Guided guests and answered questions while showcasing the Mortuary Science, Clinical Laboratory Science, Pathologists' Assistant and Forensic Investigation programs.</p></div>
-            </article>
-          </div>
-        </div>
-      </div>
+      <svg class="ribbon" aria-hidden="true">
+        <defs>
+          <linearGradient id="silkFront" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#fde6ee"/><stop offset=".45" stop-color="#f6bdd0"/><stop offset="1" stop-color="#ec9fba"/>
+          </linearGradient>
+          <linearGradient id="silkShine" gradientUnits="userSpaceOnUse" x1="0" x2="1000" y1="0" y2="0"></linearGradient>
+          <linearGradient id="silkFold" gradientUnits="userSpaceOnUse" x1="0" x2="1000" y1="0" y2="0"></linearGradient>
+          <filter id="silkSoft" x="-5%" y="-60%" width="110%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+          <clipPath id="ribbonReveal"><rect class="reveal" x="0" y="-2000" width="0" height="6000"/></clipPath>
+        </defs>
+        <g clip-path="url(#ribbonReveal)">
+          <path class="r-shadow" fill="#e7a2ba" opacity=".32" filter="url(#silkSoft)"/>
+          <path class="r-back" fill="#df8cab"/>
+          <path class="r-fold" fill="url(#silkFold)"/>
+          <path class="r-main" fill="url(#silkFront)"/>
+          <path class="r-shine" fill="url(#silkShine)"/>
+          <path class="r-edge" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+        </g>
+      </svg>
+      <ol class="stops">
+        <li class="stop top">
+          <div class="art"><div class="art-in"><svg viewBox="0 0 160 160" aria-hidden="true">
+            <defs><linearGradient id="tentG" x1="0" x2="1"><stop offset="0" stop-color="#f6b8cd"/><stop offset="1" stop-color="#e27a9f"/></linearGradient></defs>
+            <ellipse cx="80" cy="128" rx="58" ry="8" fill="#f6d3df"/>
+            <path d="M30 124 80 46l50 78Z" fill="url(#tentG)"/><path d="M80 46 64 124h32Z" fill="#c93f73" opacity=".9"/>
+            <path d="M80 46 74 124" stroke="#fff" stroke-width="2" opacity=".5"/>
+            <path d="M80 46V28" stroke="#b8325f" stroke-width="3" stroke-linecap="round"/><path class="flag" d="M80 28c5 3 9-1 15 2-5 2-9 6-15 5Z" fill="#e7b54f"/>
+            <path class="star" d="M118 38l3 6 6.6 1-4.8 4.6 1.2 6.6-6-3.1-6 3.1 1.2-6.6-4.8-4.6 6.6-1Z" fill="#e9c46a"/>
+            <circle class="spark s1" cx="38" cy="44" r="3" fill="#f3c6d6"/><circle class="spark s2" cx="136" cy="76" r="2.4" fill="#f3c6d6"/>
+          </svg></div></div>
+          <div class="copy"><h3>Girl Scouts Leader</h3><p>Mentors young girls through leadership, teamwork, community service and educational activities that build confidence and responsibility.</p></div>
+        </li>
+        <li class="stop bottom">
+          <div class="art"><div class="art-in"><svg viewBox="0 0 160 160" aria-hidden="true">
+            <defs><radialGradient id="globeG" cx="38%" cy="32%"><stop offset="0" stop-color="#fff2f6"/><stop offset="1" stop-color="#f0a3bf"/></radialGradient>
+              <clipPath id="globeClip"><circle cx="80" cy="80" r="50"/></clipPath></defs>
+            <circle cx="80" cy="80" r="50" fill="url(#globeG)"/>
+            <g clip-path="url(#globeClip)" stroke="#fff" stroke-width="2.4" fill="none" opacity=".85">
+              <path d="M30 80h100M37 56h86M37 104h86"/>
+              <ellipse class="mer m1" cx="80" cy="80" rx="20" ry="50"/><ellipse class="mer m2" cx="80" cy="80" rx="40" ry="50"/>
+            </g>
+            <path class="heart" d="M80 114c-14-10-24-18-24-29 0-7 5-12 11-12 5 0 9 3 13 8 4-5 8-8 13-8 6 0 11 5 11 12 0 11-10 19-24 29Z" fill="#c93f73"/>
+            <path d="M66 80c2-3 5-4 8-3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/>
+          </svg></div></div>
+          <div class="copy"><h3>Medical Mission Fundraiser</h3><p>Helped raise money for hospitals, medical supplies and patient care programs in countries with limited resources.</p></div>
+        </li>
+        <li class="stop top">
+          <div class="art"><div class="art-in"><svg viewBox="0 0 160 160" aria-hidden="true">
+            <defs><linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#f3a9c4"/></linearGradient></defs>
+            <rect x="20" y="58" width="44" height="44" rx="10" fill="#fbe3ec"/><circle cx="42" cy="80" r="9" fill="#fff"/><circle class="lamp" cx="42" cy="80" r="4" fill="#e0709a"/>
+            <path class="beam" d="M64 74h30v12H64Z" fill="url(#beam)"/>
+            <rect x="94" y="44" width="26" height="76" rx="6" fill="#fff"/><rect class="cuv" x="97" y="72" width="20" height="45" rx="4" fill="#f1a7c1"/>
+            <path d="M98 50v62" stroke="#fde8f0" stroke-width="3" stroke-linecap="round"/>
+            <path class="sig" d="M126 70c4-6 8 6 12 0s8 6 12 0" stroke="#c93f73" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path class="sig s2" d="M126 92c4-6 8 6 12 0s8 6 12 0" stroke="#e7a3bd" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          </svg></div></div>
+          <div class="copy"><h3>MLS Community Service</h3><p>Taught high school students about laboratory science careers and instruments at Wayne State, including a spectrophotometry demonstration.</p></div>
+        </li>
+        <li class="stop bottom">
+          <div class="art"><div class="art-in"><svg viewBox="0 0 160 160" aria-hidden="true">
+            <ellipse cx="80" cy="124" rx="60" ry="7" fill="#f6d3df"/>
+            <rect x="26" y="98" width="108" height="16" rx="5" fill="#f3c6d6"/>
+            <g fill="#fff"><rect x="40" y="46" width="18" height="72" rx="9"/><rect x="71" y="36" width="18" height="82" rx="9"/><rect x="102" y="52" width="18" height="66" rx="9"/></g>
+            <rect class="lv l1" x="43" y="80" width="12" height="35" rx="6" fill="#d4528a"/><rect class="lv l2" x="74" y="64" width="12" height="51" rx="6" fill="#e0709a"/><rect class="lv l3" x="105" y="86" width="12" height="29" rx="6" fill="#b8325f"/>
+            <rect x="38" y="36" width="22" height="12" rx="3" fill="#c9a3d9"/><rect x="69" y="26" width="22" height="12" rx="3" fill="#f3a9c4"/><rect x="100" y="42" width="22" height="12" rx="3" fill="#c9a3d9"/>
+          </svg></div></div>
+          <div class="copy"><h3>Applebaum Open House</h3><p>Walked prospective students through Medical Laboratory Science lab stations at Wayne State: specimen types, diagnostic testing and reading results.</p></div>
+        </li>
+        <li class="stop top">
+          <div class="art"><div class="art-in"><svg viewBox="0 0 160 160" aria-hidden="true">
+            <path class="trail" d="M22 128c22-8 32-30 58-30s38 18 58 10" stroke="#f0b3c8" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="1 11"/>
+            <ellipse class="pin-shadow" cx="80" cy="112" rx="13" ry="3.5" fill="#e9a6be" opacity=".6"/>
+            <g class="pin"><path d="M80 108c-16-18-27-31-27-46a27 27 0 0 1 54 0c0 15-11 28-27 46Z" fill="#e0709a"/>
+            <path d="M66 50c3-6 9-9 15-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+            <circle cx="80" cy="62" r="10" fill="#fff"/></g><circle cx="22" cy="128" r="5" fill="#c93f73"/>
+          </svg></div></div>
+          <div class="copy"><h3>Tour Guide, Mortuary Science Event</h3><p>Guided guests and answered questions while showcasing the Mortuary Science, Clinical Laboratory Science, Pathologists' Assistant and Forensic Investigation programs.</p></div>
+        </li>
+      </ol>
     </div>
   </section>
 
@@ -446,12 +470,13 @@
   </section>
 </main>
 
-<footer><div class="wrap">Batoul Rizk · Medical Laboratory Scientist · Michigan</div></footer>
+<footer><div class="wrap">Created by HR Studios</div></footer>
 
 <script src="js/core.js"></script>
 <script src="js/lab.js"></script>
 <script src="js/pour.js"></script>
 <script src="js/tree.js"></script>
+<script type="module" src="js/core3d.js"></script>
 <script src="js/story.js"></script>
 <script src="js/floats.js"></script>
 </body>

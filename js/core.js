@@ -133,11 +133,11 @@ function whileVisible(el, start, stop, margin = '120px') {
 })();
 
 /* ---------- HR Design magnetic-buttons on the two main calls to action ----------
-   0.3 of the pointer's distance from the centre, capped at 10px, pull starts 20px outside the button,
-   label travels 0.5 as far, 120ms while following and 160ms back. Mouse only, never with reduced motion. */
+   Library timing (120ms while following, 160ms back, label travels 0.5 as far), with a lighter pull on request:
+   0.2 of the distance, capped at 6px, and only while the pointer is actually on the button. Mouse only. */
 (() => {
   if (!finePointer || reduce) return;
-  const PULL = 0.3, MAX = 10, LABEL = 0.5, ZONE = 20;
+  const PULL = 0.2, MAX = 6, LABEL = 0.5, ZONE = 0;   // lighter than the library (0.3 / 10px / 20px zone): moves only while the pointer is on the button
   const items = [...document.querySelectorAll('.btn[data-burst]')].map((btn) => ({ btn, x: 0, y: 0, near: false }));
   function set(it, x, y) {
     it.x = x; it.y = y;
@@ -382,6 +382,18 @@ function whileVisible(el, start, stop, margin = '120px') {
       });
     }
   }
+
+  // a few petals drifting off a point, for other parts of the page (the skill tree uses it as branches finish)
+  window.petalsAt = (x, y, n = 3) => {
+    if (reduce) return;
+    for (let i = 0; i < n; i++) {
+      blooms.push({
+        x: x + rnd(-6, 6), y: y + rnd(-6, 6), vx: rnd(-50, 50), vy: -rnd(30, 80), rot: rnd(0, 6.28), vr: rnd(-1.6, 1.6), drag: 0.97, g: 46, btn: true,
+        flip: rnd(0, 6.28), vf: rnd(2, 4.5), size: rnd(11, 16), img: PETALS[(Math.random() * 4) | 0], age: 0, life: rnd(1.8, 2.6), f: 1
+      });
+    }
+    if (!running) start();
+  };
 
   if (reduce) { fill.style.setProperty('--fill', '100%'); return; }
   size();
