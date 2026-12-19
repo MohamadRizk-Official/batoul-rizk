@@ -85,16 +85,16 @@
   }
 
   function phoneLayout(width) {
-    const W = Math.max(300, width), X = 42, LEAF = 96, ROW = 50;
+    const W = Math.max(300, width), X = 42, LEAF = 96, ROW = 46;
     const order = ['bls', 'ascp', 'care', 'veni', 'proc', 'poct', 'epic', 'qc', 'safe', 'think', 'time', 'team', 'ar', 'en', 'fr'];
     const nodes = { N: { x: X, y: 44 } };
     const edges = [];
-    let y = 128, prev = 'N', prevG = null;
+    let y = 116, prev = 'N', prevG = null;
     order.forEach((k, i) => {
       const g = byKey[k].dataset.g;
-      if (prevG && g !== prevG && !(g === 'sage-soft' && prevG === 'sage')) y += 14;
+      if (prevG && g !== prevG && !(g === 'sage-soft' && prevG === 'sage')) y += 8;
       const t = 'T' + i;
-      nodes[t] = { x: X + (i % 2 ? 3 : -3), y: y - 22 };
+      nodes[t] = { x: X + (i % 2 ? 3 : -3), y: y - 17 };
       nodes[k] = { x: LEAF, y, side: 'right' };
       const trunkG = g === 'sage-soft' ? 'sage' : g;
       edges.push({ a: prev, b: t, w: Math.max(4.6, 8.6 - i * 0.25), g: trunkG });
@@ -387,9 +387,9 @@
     if (!springRaf) springRaf = requestAnimationFrame(springTick);
   }
   items.forEach((li) => {
-    li.addEventListener('pointerenter', (e) => { light(li, true); if (e.pointerType !== 'touch') aim(li, true, e); });
+    li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; light(li, true); if (e.pointerType !== 'touch') aim(li, true, e); });
     li.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') aim(li, true, e); });
-    li.addEventListener('pointerleave', () => { light(li, false); aim(li, false); });
+    li.addEventListener('pointerleave', (e) => { if (e.pointerType === 'touch') return; light(li, false); aim(li, false); });
     li.addEventListener('focus', () => { light(li, true); aim(li, true); });
     li.addEventListener('blur', () => { light(li, false); aim(li, false); });
   });

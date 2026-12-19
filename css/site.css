@@ -114,6 +114,7 @@ section { padding: clamp(36px, 5vw, 64px) 0; }
 }
 
 /* ---------- Cards: they lift and their shadow grows on hover ---------- */
+.card ul.ph { display: none; }
 .card {
   position: relative; background: rgba(255, 255, 255, .84); border-radius: 20px; padding: clamp(22px, 3vw, 30px);
   box-shadow: var(--card-shadow);
@@ -428,6 +429,41 @@ footer a:hover, footer a:focus-visible { color: #2563eb; background-size: 100% 1
   .stop h3 { font-size: 18px; }
   .stop p { font-size: 14.5px; }
   .contact { padding-bottom: 96px; }
+  /* shorter lists on phone */
+  .card ul.dk { display: none; }
+  .card ul.ph { display: grid; }
+  .job-top { gap: 2px 12px; }
+  .job-top h3 { white-space: nowrap; font-size: 18px; }
+  .where { margin: 2px 0 8px; font-size: 14.5px; }
+  .card li { font-size: 14.5px; }
+  /* education: swipe between the two schools; the next card peeks in so it reads as more */
+  .edu-grid { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -18px; padding: 4px 18px 18px; scroll-padding-inline: 18px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .edu-grid::-webkit-scrollbar { display: none; }
+  .edu-grid > .edu { flex: 0 0 84%; scroll-snap-align: start; padding-bottom: 58px; }
+  .edu h3 { font-size: 18px; }
+  .edu .degree { font-size: 14.5px; }
+  .gpa { margin: 8px 0 6px; gap: 10px; }
+  .gpa .od { font-size: 40px; }
+  .gpa-of { font-size: 18px; padding-bottom: 11px; }
+  .gpa-label { font-size: 11px; padding-bottom: 12px; }
+  .school-logo { right: 18px; bottom: 14px; }
+  .school-logo.wsu { height: 28px; }
+  .school-logo.hfc { height: 50px; bottom: 10px; }
+  /* honors: no boxes, set like small emblems, one on top and two below */
+  .honors { grid-template-columns: 1fr 1fr; gap: 14px 10px; margin-top: 8px; text-align: center; }
+  .honor.card { background: none; box-shadow: none; padding: 0; border-radius: 0; }
+  .honor:first-child { grid-column: 1 / -1; }
+  .honor b { font-size: 17px; }
+  .honor > span { font-size: 12px; margin-top: 0; }
+  /* skills: a tap while scrolling must not pick a skill */
+  #skills .sub { display: none; }
+  .skill { pointer-events: none; font-size: 14px; }
+  .skill small { font-size: 11px; }
+  .skill-in { gap: 8px; }
+  /* service: smaller copy */
+  .stop h3 { font-size: 17px; }
+  .stop p { font-size: 13.5px; line-height: 1.5; }
+  .stops { gap: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

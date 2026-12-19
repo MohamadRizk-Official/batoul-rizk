@@ -9,7 +9,7 @@
   if (!story) return;
   const svg = story.querySelector('.ribbon');
   const P = Object.fromEntries(['shadow', 'back', 'fold', 'main', 'shine', 'edge'].map((k) => [k, svg.querySelector('.r-' + k)]));
-  const reveal = svg.querySelector('.reveal');
+  const fadeG = svg.querySelector('#revealFade');
   const shineG = svg.querySelector('#silkShine'), foldG = svg.querySelector('#silkFold');
   const stops = [...story.querySelectorAll('.stop')];
   const wide = matchMedia('(min-width: 901px)');
@@ -135,8 +135,11 @@
 
   function setReveal(k) {
     revealK = k;
-    if (vertical) { reveal.setAttribute('x', -50); reveal.setAttribute('y', -50); reveal.setAttribute('width', W + 100); reveal.setAttribute('height', (k * (H + 60)).toFixed(1)); }
-    else { reveal.setAttribute('x', -50); reveal.setAttribute('y', -2000); reveal.setAttribute('height', 6000); reveal.setAttribute('width', (k * (W + 100)).toFixed(1)); }
+    // the growing end is a soft fade, not a hard cut, so the silk looks like it is still arriving
+    const F = vertical ? 120 : 200, len = vertical ? H + 60 : W + 100, edge = -50 + k * (len + F);
+    const ax = vertical ? ['y1', 'y2', 'x1', 'x2'] : ['x1', 'x2', 'y1', 'y2'];
+    fadeG.setAttribute(ax[0], (edge - F).toFixed(1)); fadeG.setAttribute(ax[1], edge.toFixed(1));
+    fadeG.setAttribute(ax[2], 0); fadeG.setAttribute(ax[3], 0);
     stops.forEach((s, i) => {
       const at = vertical ? ys[i] / (H + 60) : (xs[i] + 50) / (W + 100);
       if (!s.classList.contains('on') && k >= at - 0.01) {
