@@ -78,3 +78,13 @@
   const loop = (now) => { frame(now); raf = requestAnimationFrame(loop); };
   whileVisible(sec, () => { if (!raf) raf = requestAnimationFrame(loop); }, () => { cancelAnimationFrame(raf); raf = 0; });
 })();
+
+/* the contact pictures fade in out of a blur, one after another, when the section comes into view */
+(() => {
+  const g = document.querySelector('.floats');
+  if (!g) return;
+  [...g.querySelectorAll('.float')].forEach((el, i) => el.style.setProperty('--i', i));
+  if (reduce || !('IntersectionObserver' in window)) { g.classList.add('in'); return; }
+  const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { g.classList.add('in'); io.disconnect(); } }, { threshold: 0.2 });
+  io.observe(g.closest('section') || g);
+})();

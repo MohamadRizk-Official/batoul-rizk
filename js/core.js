@@ -61,6 +61,51 @@ function whileVisible(el, start, stop, margin = '120px') {
   });
 })();
 
+/* ---------- About: the story told one paragraph at a time ----------
+   HR Design word-stagger, applied to body text: each word comes in out of a 16px blur over 520ms ease-out, falling
+   into place from just above. For a whole paragraph the drop is 14px and the words are 55ms apart (the title version
+   uses 60px and 140ms, which is too slow for forty words). A paragraph plays in full the moment it scrolls into view,
+   never in pieces, and when its last word lands a few blossoms push out from the full stop. */
+(() => {
+  const paras = [...document.querySelectorAll('.tell')];
+  if (!paras.length) return;
+  const DROP_PX = 14, BLUR_PX = 16, WORD_MS = 520, STAGGER_MS = 55;
+  const EASE_OUT = 'cubic-bezier(.16,1,.3,1)';
+  paras.forEach((p) => {
+    p.setAttribute('aria-label', p.textContent.replace(/\s+/g, ' ').trim());
+    const words = [];
+    const split = (node) => {
+      [...node.childNodes].forEach((c) => {
+        if (c.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          c.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+            const s = document.createElement('span'); s.className = 'tw'; s.setAttribute('aria-hidden', 'true'); s.textContent = part;
+            frag.appendChild(s); words.push(s);
+          });
+          c.replaceWith(frag);
+        } else if (c.nodeType === 1) split(c);
+      });
+    };
+    split(p);
+    if (reduce) return;
+    const io = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      words.forEach((w, i) => w.animate(
+        [{ opacity: 0, transform: `translateY(-${DROP_PX}px)`, filter: `blur(${BLUR_PX}px)` },
+         { opacity: 1, transform: 'translateY(0)', filter: 'blur(0px)' }],
+        { duration: WORD_MS, delay: i * STAGGER_MS, easing: EASE_OUT, fill: 'both' }));
+      setTimeout(() => {
+        const r = words[words.length - 1].getBoundingClientRect();
+        if (window.petalsAt && r.bottom > 0 && r.top < innerHeight) window.petalsAt(r.right - 4, r.bottom - r.height * 0.35, 6);
+      }, (words.length - 1) * STAGGER_MS + WORD_MS * 0.8);
+    }, { rootMargin: '0px 0px -22% 0px' });
+    io.observe(p);
+  });
+})();
+
 /* ---------- HR Design number-count-up for the GPAs ---------- */
 (() => {
   const FIRST_MS = 600, LAG_MS = 70, TURNS_STEP = 1;

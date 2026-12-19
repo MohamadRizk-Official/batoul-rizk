@@ -31,11 +31,15 @@
     bubble: '<path d="M5.5 6h21a2.5 2.5 0 0 1 2.5 2.5v12a2.5 2.5 0 0 1-2.5 2.5H13.5L7.5 28v-5h-2A2.5 2.5 0 0 1 3 20.5v-12A2.5 2.5 0 0 1 5.5 6Z"/>'
   };
   const LETTERS = { ar: 'ع', en: 'En', fr: 'Fr' };
+  // icon colours per family: light edge, face, deep edge, and the soft depth layer behind
+  const FACE = { rose: ['#ef8fb1', '#c94b7c', '#9c2c5a', '#f8cfdd'], gold: ['#eccb7a', '#b98a2c', '#80590f', '#f3e3b8'], sage: ['#86c29c', '#3f8a63', '#22553b', '#d3eada'], 'sage-soft': ['#acd5b6', '#6aa27c', '#3f6e4e', '#e1f1e4'] };
   items.forEach((li) => {
     const k = li.dataset.k;
     const inner = document.createElement('span'); inner.className = 'skill-in';
     const ic = document.createElement('span'); ic.className = 'ic'; ic.setAttribute('aria-hidden', 'true');
-    ic.innerHTML = `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[k] || ICONS.bubble}${LETTERS[k] ? `<text x="16" y="${k === 'ar' ? 18.6 : 17.8}" text-anchor="middle" font-family="Figtree, sans-serif" font-size="${k === 'ar' ? 11 : 8.6}" font-weight="700" fill="currentColor" stroke="none">${LETTERS[k]}</text>` : ''}</svg>`;
+    const fam = li.dataset.g, F = FACE[fam] || FACE.rose;
+    const glyph = (ICONS[k] || ICONS.bubble) + (LETTERS[k] ? `<text x="16" y="${k === 'ar' ? 18.6 : 17.8}" text-anchor="middle" font-family="Figtree, sans-serif" font-size="${k === 'ar' ? 11 : 8.6}" font-weight="700" fill="currentColor" stroke="none">${LETTERS[k]}</text>` : '');
+    ic.innerHTML = `<svg viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="icf-${k}" x1="4" y1="3" x2="28" y2="29" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${F[0]}"/><stop offset=".55" stop-color="${F[1]}"/><stop offset="1" stop-color="${F[2]}"/></linearGradient></defs><g class="ic-depth" stroke="${F[3]}" color="${F[3]}" stroke-width="2.6">${glyph}</g><g class="ic-face" stroke="url(#icf-${k})" color="${F[1]}" stroke-width="2">${glyph}</g><g class="ic-hi" stroke="#fff" stroke-width=".7" opacity=".55">${ICONS[k] || ICONS.bubble}</g></svg>`;
     const tx = document.createElement('span'); tx.className = 'tx';
     while (li.firstChild) tx.appendChild(li.firstChild);
     inner.append(ic, tx); li.appendChild(inner);
@@ -44,10 +48,10 @@
   // glass, metal and stone for each family: a darker rim, a body that shades from the core outward, a fine inner
   // vein, and a bright edge of light
   const MAT = {
-    rose: { rim: '#c4466f', rimA: 0.42, a: '#d9638b', b: '#f5b3c8', vein: '#8f2a52', veinA: 0.3, glow: '#f9c9d9', bead: ['#fff', '#f7c4d5', '#d8638a'] },
-    gold: { rim: '#8a6418', rimA: 0.5, stops: ['#a97c2e', '#f0d896', '#c2963f', '#fff2c8', '#b48838'], vein: '#7a5410', veinA: 0.22, glow: '#f4e2b8', bead: ['#fffaf0', '#f0d38c', '#a97c2e'] },
-    sage: { rim: '#3d7657', rimA: 0.45, a: '#4f9472', b: '#9fcbab', vein: '#22553b', veinA: 0.25, glow: '#d3e8d6', bead: ['#fff', '#bfe0c8', '#4f9472'] },
-    'sage-soft': { rim: '#6f9c7b', rimA: 0.35, a: '#8dbd98', b: '#cfe6d1', vein: '#4d7a5b', veinA: 0.18, glow: '#e4f0e4', bead: ['#fff', '#d6eadb', '#8dbd98'] }
+    rose: { rim: '#f7c2d4', rimA: 0.55, a: '#ef93b4', b: '#fbd3e0', vein: '#e07aa0', veinA: 0.22, glow: '#fde1ea', bead: ['#fff', '#fbd7e3', '#ef93b4'] },
+    gold: { rim: '#f1dfae', rimA: 0.55, stops: ['#a97c2e', '#f0d896', '#c2963f', '#fff2c8', '#b48838'], vein: '#7a5410', veinA: 0.22, glow: '#f4e2b8', bead: ['#fffaf0', '#f0d38c', '#a97c2e'] },
+    sage: { rim: '#cfe6d6', rimA: 0.55, a: '#6fae88', b: '#b9dcc4', vein: '#4f9472', veinA: 0.2, glow: '#d3e8d6', bead: ['#fff', '#bfe0c8', '#4f9472'] },
+    'sage-soft': { rim: '#e1f0e4', rimA: 0.5, a: '#8dbd98', b: '#cfe6d1', vein: '#4d7a5b', veinA: 0.18, glow: '#e4f0e4', bead: ['#fff', '#d6eadb', '#8dbd98'] }
   };
 
   let seed = 7;
@@ -77,7 +81,7 @@
     ];
     const merges = [];
     // the 3D core: sphere radius and the canvas around it, in viewBox units
-    return { W: 1400, H: 840, nodes, edges, merges, R: 124, CV: 470, bend: 0.12 };
+    return { W: 1400, H: 840, nodes, edges, merges, R: 470 * 0.305, CV: 470, bend: 0.12 };
   }
 
   function phoneLayout(width) {
@@ -97,7 +101,7 @@
       edges.push({ a: t, b: k, w: 3.2, g });
       prev = t; prevG = g; y += ROW;
     });
-    return { W, H: y - ROW + 46, nodes, edges, merges: [], R: 32, CV: 132, bend: 0.12 };
+    return { W, H: y - ROW + 46, nodes, edges, merges: [], R: 132 * 0.305, CV: 132, bend: 0.12 };
   }
 
   let L = null, recs = [], kids = {}, parentOf = {}, depthOf = {}, mode = '', grown = false, growT0 = 0;
@@ -205,8 +209,8 @@
     });
     recs.forEach((r) => {
       let A = cur[r.e.a]; const B = cur[r.e.b];
-      // the main branches start just under the rim of the glass core, not inside it
-      if (r.e.a === 'N') { const dx = B.x - A.x, dy = B.y - A.y, l = Math.hypot(dx, dy) || 1; A = { x: A.x + dx / l * L.R * 0.86, y: A.y + dy / l * L.R * 0.86 }; }
+      // the main branches join the glass ball at its edge and never run inside it
+      if (r.e.a === 'N') { const dx = B.x - A.x, dy = B.y - A.y, l = Math.hypot(dx, dy) || 1; A = { x: A.x + dx / l * L.R, y: A.y + dy / l * L.R }; }
       let d;
       if (r.e.merge) {
         const mid = { x: (A.x + B.x) / 2 + (A.x < L.W / 2 ? 34 : -34), y: (A.y + B.y) / 2 };
@@ -239,17 +243,26 @@
     tree.dataset.wake = '1';
     if (window.skillCore) window.skillCore.wake();
     growT0 = performance.now();
-    const per = mode === 'phone' ? 140 : 300, dur = mode === 'phone' ? 520 : 780, lead = mode === 'phone' ? 260 : 480;
-    recs.forEach((r) => { r.start = lead + r.depth * per; r.dur = r.e.merge ? 900 : dur; r.shown = false; });
+    const per = mode === 'phone' ? 120 : 230, dur = mode === 'phone' ? 480 : 640, lead = mode === 'phone' ? 220 : 380;
+    // each branch grows at its own pace (about 0.7x to 1.35x), so they reach out unevenly, like real growth
+    recs.forEach((r) => { r.start = lead + r.depth * per * (0.75 + rand() * 0.5); r.dur = dur * (0.7 + rand() * 0.65); r.shown = false; });
+    // the words come in one at a time, from the top of the circle down both sides to the bottom
+    const seq = items.slice().sort((a, b) => {
+      const A = L.nodes[a.dataset.k], B = L.nodes[b.dataset.k];
+      return (A.y - B.y) || (A.x - B.x);
+    });
+    const firstAt = lead + per + dur * 0.6, gap = mode === 'phone' ? 70 : 85;
+    const slot = new Map(seq.map((li, i) => [li, firstAt + i * gap]));
+    let next = 0, lastAt = -1e9;   // strictly in order, never two at once
     function frame(now) {
       const t = now - growT0;
       let busy = false;
       recs.forEach((r) => {
         r.prog = r.start == null ? 1 : clamp((t - r.start) / r.dur, 0, 1);
-        if (r.prog < 1) busy = true;
+        if (r.prog < 1 || (byKey[r.e.b] && !r.shown)) busy = true;
         const li = byKey[r.e.b];
-        if (li && !r.shown && r.prog >= 0.92) {
-          r.shown = true; li.classList.add('shown');
+        if (li && !r.shown && r.prog >= 0.92 && seq[next] === li && t >= slot.get(li) && t >= lastAt + gap) {
+          r.shown = true; li.classList.add('shown'); next++; lastAt = t;
           if (SEL_PETALS.has(li.dataset.k) && window.petalsAt) {
             const b = tree.getBoundingClientRect(), p = cur[r.e.b];
             window.petalsAt(b.left + p.x / L.W * b.width, b.top + p.y / L.H * b.height, 3);
@@ -318,7 +331,6 @@
     if (grown && !reduce && chain.length) {
       const rest = chain.slice(1);
       spawn(chain[0], { path: rest, speed: mode === 'phone' ? 320 : 460, r: 9, hero: true });
-      if (window.skillCore) window.skillCore.pulse();
     }
   }
 

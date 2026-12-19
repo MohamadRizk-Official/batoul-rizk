@@ -1,9 +1,8 @@
 /* Skills: the 3D heart of the tree, rendered with Three.js into one small canvas over the nucleus.
    A rose-quartz glass sphere holds a glass lab flask half full of burgundy-pink liquid. The sphere refracts what is
    inside it and reflects a soft studio room. It turns slowly on its vertical axis with a slight secondary sway.
-   Thin glass rings orbit on different axes, each carrying a point of light, and translucent spherical wavefronts
-   swell out of the core, thin out and dissolve, one after another. tree.js wakes it when the section scrolls in
-   and asks for an extra pulse when a skill is pointed at. Only the core is WebGL; the labels stay HTML. */
+   Thin glass rings orbit on different axes, each carrying a point of light. No pulsing: it only turns. tree.js wakes
+   it when the section scrolls in. Only the core is WebGL; the labels stay HTML. */
 import * as THREE from './vendor/three.module.min.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
@@ -56,19 +55,19 @@ function boot() {
   const flask = new THREE.Mesh(flaskGeo, flaskGlass);
   flask.renderOrder = 3;
   // the glass edge, where it is seen side-on, reads a little darker
-  const flaskEdge = new THREE.Mesh(flaskGeo, fresnel(0xb24a72, 0.55, 1.6, THREE.FrontSide));
+  const flaskEdge = new THREE.Mesh(flaskGeo, fresnel(0xf4b3c9, 0.4, 1.8, THREE.FrontSide));
   flaskEdge.renderOrder = 3;
   const LEVEL = -0.16;
   // the liquid fills the flask up to LEVEL; work out the flask's radius there for the surface
   const rAt = (y) => { for (let i = 1; i < outer.length; i++) { const a = outer[i - 1], b = outer[i]; if (y >= a.y && y <= b.y) return a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y); } return 0.1; };
   const inner = [P(0, -0.53), P(0.34, -0.53), P(0.41, -0.51), P(0.43, -0.47), P(0.425, -0.43), P(rAt(LEVEL) - 0.025, LEVEL), P(0, LEVEL)];
   const liquidMat = new THREE.MeshPhysicalMaterial({
-    color: 0x7e0d2c, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06,
-    sheen: 0.35, sheenColor: new THREE.Color(0xff8fb0), emissive: 0x3d0414, emissiveIntensity: 0.3, envMapIntensity: 1.2
+    color: 0xd2557f, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06,
+    sheen: 0.35, sheenColor: new THREE.Color(0xff8fb0), emissive: 0x5a1029, emissiveIntensity: 0.45, envMapIntensity: 1.2
   });
   const liquid = new THREE.Mesh(new THREE.LatheGeometry(inner, 96), liquidMat);
   // a lighter meniscus ring on the surface
-  const meniscus = new THREE.Mesh(new THREE.TorusGeometry(rAt(LEVEL) - 0.03, 0.012, 10, 96), new THREE.MeshPhysicalMaterial({ color: 0xe0587f, roughness: 0.2, clearcoat: 1, emissive: 0x5a0a22, emissiveIntensity: 0.3 }));
+  const meniscus = new THREE.Mesh(new THREE.TorusGeometry(rAt(LEVEL) - 0.03, 0.012, 10, 96), new THREE.MeshPhysicalMaterial({ color: 0xf6a3bf, roughness: 0.2, clearcoat: 1, emissive: 0x6b1a36, emissiveIntensity: 0.3 }));
   meniscus.rotation.x = Math.PI / 2; meniscus.position.y = LEVEL;
   const flaskG = new THREE.Group(); flaskG.add(liquid, meniscus, flask, flaskEdge);
   flaskG.scale.setScalar(1.38); flaskG.position.y = 0.02; flaskG.rotation.z = -0.1;
@@ -77,23 +76,23 @@ function boot() {
   // ---- the rose-quartz sphere ----
   // rose-quartz glass: a light rose body, darker toward the rim, with the room's light caught on its surface
   const sphereMat = new THREE.MeshPhysicalMaterial({
-    color: 0xf6b2c7, metalness: 0, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03,
-    specularIntensity: 1, envMapIntensity: 2.2, depthWrite: false, transparent: true, opacity: 0.3
+    color: 0xffd3e0, metalness: 0, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03,
+    specularIntensity: 1, envMapIntensity: 2.0, depthWrite: false, transparent: true, opacity: 0.26
   });
   const sphere = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), sphereMat);
   sphere.renderOrder = 2;
   core.add(sphere);
   // a faint inner shell gives the glass its thickness at the rim
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(0.985, 64, 48), fresnel(0xd9658c, 0.5, 2.0, THREE.BackSide));
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(0.985, 64, 48), fresnel(0xf8bfd2, 0.45, 2.2, THREE.BackSide));
   shell.renderOrder = 1;
-  const rimShell = new THREE.Mesh(new THREE.SphereGeometry(1.002, 96, 64), fresnel(0xc24d77, 0.62, 2.6, THREE.FrontSide));
+  const rimShell = new THREE.Mesh(new THREE.SphereGeometry(1.002, 96, 64), fresnel(0xffe3ec, 0.7, 2.4, THREE.FrontSide));
   rimShell.renderOrder = 2;
   core.add(shell, rimShell);
 
   // ---- orbital rings, each on its own axis, each carrying a small light ----
   const ringMat = new THREE.MeshPhysicalMaterial({
-    color: 0xee9fb9, roughness: 0.06, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.04,
-    transparent: true, opacity: 0.85, envMapIntensity: 1.8, emissive: 0x6b1630, emissiveIntensity: 0.12, depthWrite: false
+    color: 0xf9c4d5, roughness: 0.06, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.04,
+    transparent: true, opacity: 0.8, envMapIntensity: 1.8, emissive: 0x8a3a58, emissiveIntensity: 0.18, depthWrite: false
   });
   const sparkTex = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
@@ -117,25 +116,6 @@ function boot() {
     return { ...o, pivot, spin, spark };
   });
 
-  // ---- spherical wavefronts: thin translucent shells that swell out of the core and dissolve ----
-  const waveMat = () => new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.NormalBlending,
-    uniforms: { uColor: { value: new THREE.Color(0xf08cb0) }, uAlpha: { value: 0 } },
-    vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }',
-    fragmentShader: 'uniform vec3 uColor; uniform float uAlpha; varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - abs(dot(vN, vV)); float a = pow(f, 3.0) * 0.9; gl_FragColor = vec4(uColor, a * uAlpha); }'
-  });
-  const waves = [0, 1, 2].map(() => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), waveMat());
-    m.renderOrder = 6; m.visible = false; scene.add(m);
-    return { m, born: -99 };
-  });
-  let waveIdx = 0;
-  const WAVE_LIFE = 3.2;
-  function emitWave(t, strength = 1) {
-    const w = waves[waveIdx++ % waves.length];
-    w.born = t; w.strength = strength; w.m.visible = true;
-  }
-
   // ---- sizing ----
   function size() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -147,7 +127,7 @@ function boot() {
   size();
 
   // ---- the clock ----
-  let awake = reduceMotion ? 1 : 0, wakeAt = -1, nextWave = 0, glow = 0, running = false, raf = 0, last = 0, clock = 0;
+  let awake = reduceMotion ? 1 : 0, wakeAt = -1, running = false, raf = 0, last = 0, clock = 0;
   const ease = (k) => 1 - Math.pow(1 - k, 3);
   const back = (k) => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
 
@@ -170,21 +150,8 @@ function boot() {
         r.pivot.rotation.y = r.tilt[1] + t * 0.05 * (i % 2 ? -1 : 1);
         r.pivot.scale.setScalar(Math.max(0.01, s));
       });
-      if (awake > 0.3 && t > nextWave) { emitWave(t); nextWave = t + 1.6; }
     }
-    glow = Math.max(0, glow - dt * 0.9);
-    liquidMat.emissiveIntensity = 0.55 + 0.9 * glow;
-    ringMat.emissiveIntensity = 0.18 + 0.5 * glow;
 
-    waves.forEach((w) => {
-      const k = (t - w.born) / WAVE_LIFE;
-      if (k < 0 || k > 1) { w.m.visible = false; return; }
-      const sc = (1.02 + 0.42 * ease(k)) * Math.max(0.01, s);
-      w.m.scale.setScalar(sc);
-      // swells in softly, then thins out and dissolves
-      const fadeIn = Math.min(1, k / 0.12), fadeOut = 1 - Math.pow(k, 1.6);
-      w.m.material.uniforms.uAlpha.value = 0.55 * fadeIn * fadeOut * (w.strength || 1);
-    });
     renderer.render(scene, camera);
   }
 
@@ -197,8 +164,8 @@ function boot() {
   const stop = () => { running = false; cancelAnimationFrame(raf); raf = 0; };
 
   window.skillCore = {
-    wake() { if (wakeAt < 0) { wakeAt = clock; nextWave = clock + 0.35; } },
-    pulse() { glow = 1; emitWave(clock, 1.25); }
+    wake() { if (wakeAt < 0) wakeAt = clock; },
+    pulse() {}
   };
 
   if (reduceMotion) { core.rotation.y = 0.6; render(0); return; }

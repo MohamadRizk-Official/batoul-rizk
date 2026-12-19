@@ -20,7 +20,6 @@
   const glint = svg.querySelector('.glint');
   const ripG = svg.querySelector('.ripples');
   const difG = svg.querySelector('.diffuse');
-  const sheens = [...lab.querySelectorAll('.sheen')];
 
   const TIP_X = 939, TIP_Y = 417, SURFACE = 588;
   const P = 4.8;                        // one full cycle, seconds
@@ -104,30 +103,21 @@
     });
   }
 
-  function lights(now) {
-    sheens.forEach((el) => {
-      const per = +el.dataset.period, x0 = +el.dataset.x0, x1 = +el.dataset.x1;
-      const k = (now / 1000 / per + per * 0.13) % 1;
-      const m = Math.min(1, k / 0.6);
-      el.setAttribute('x', (x0 + (x1 - x0) * easeInOut(m) - +el.getAttribute('width') / 2).toFixed(1));
-    });
-  }
-
   if (reduce) { scene.style.opacity = 1; frame(1.2); return; }
 
   // depth: how far each layer travels for a full mouse sweep (px), nearer things move more
   const DEPTH = { back: 2, mid: 4.5, front: 8 };
   // scroll entrance: nearer layers rise from further down
   const RISE = { back: 14, mid: 26, front: 44 };
-  let tx = 0, ty = 0, px = 0, py = 0;
+  // no sideways motion at all: the layers only shift up and down a touch, following the pointer's height or the scroll
+  let ty = 0, py = 0;
   if (finePointer) {
     const zone = lab.closest('.about-grid');
     zone.addEventListener('pointermove', (e) => {
       const r = lab.getBoundingClientRect();
-      tx = clamp(((e.clientX - r.left) / r.width - 0.5) * 2, -1, 1);
       ty = clamp(((e.clientY - r.top) / r.height - 0.5) * 2, -1, 1);
     });
-    zone.addEventListener('pointerleave', () => { tx = 0; ty = 0; });
+    zone.addEventListener('pointerleave', () => { ty = 0; });
   }
 
   let raf = 0, t0 = 0, last = 0;
@@ -135,20 +125,19 @@
     if (!t0) t0 = now;
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60; last = now;
     frame(((now - t0) / 1000) % P);
-    lights(now);
 
     const r = lab.getBoundingClientRect(), vh = innerHeight;
     // synced with the scroll: 0 while the photo sits below the fold, 1 once its middle is two thirds up
     const enter = easeOut(clamp((vh - r.top) / (vh * 0.55 + r.height * 0.4), 0, 1));
     if (!finePointer) ty = clamp((r.top + r.height / 2 - vh / 2) / vh * 2, -1, 1) * 0.6;
     const f = 1 - Math.pow(1 - 0.14, dt * 60);   // smooth, no lag you can feel
-    px += (tx - px) * f; py += (ty - py) * f;
+    py += (ty - py) * f;
 
     scene.style.opacity = enter.toFixed(3);
-    scene.style.transform = `rotateY(${(px * 1.6).toFixed(3)}deg) rotateX(${(-py * 1.1).toFixed(3)}deg) scale(${(0.97 + 0.03 * enter).toFixed(4)})`;
+    scene.style.transform = `rotateX(${(-py * 1.1).toFixed(3)}deg) scale(${(0.97 + 0.03 * enter).toFixed(4)})`;
     for (const k in L) {
-      const x = px * DEPTH[k], y = py * DEPTH[k] * 0.6 + (1 - enter) * RISE[k];
-      L[k].style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+      const y = py * DEPTH[k] * 0.6 + (1 - enter) * RISE[k];
+      L[k].style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
     }
     raf = requestAnimationFrame(loop);
   }
