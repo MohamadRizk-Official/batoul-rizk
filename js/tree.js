@@ -39,7 +39,7 @@
     const ic = document.createElement('span'); ic.className = 'ic'; ic.setAttribute('aria-hidden', 'true');
     const fam = li.dataset.g, F = FACE[fam] || FACE.rose;
     const glyph = (ICONS[k] || ICONS.bubble) + (LETTERS[k] ? `<text x="16" y="${k === 'ar' ? 18.6 : 17.8}" text-anchor="middle" font-family="Figtree, sans-serif" font-size="${k === 'ar' ? 11 : 8.6}" font-weight="700" fill="currentColor" stroke="none">${LETTERS[k]}</text>` : '');
-    ic.innerHTML = `<svg viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="icf-${k}" x1="4" y1="3" x2="28" y2="29" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${F[0]}"/><stop offset=".55" stop-color="${F[1]}"/><stop offset="1" stop-color="${F[2]}"/></linearGradient></defs><g class="ic-depth" stroke="${F[3]}" color="${F[3]}" stroke-width="2.6">${glyph}</g><g class="ic-face" stroke="url(#icf-${k})" color="${F[1]}" stroke-width="2">${glyph}</g><g class="ic-hi" stroke="#fff" stroke-width=".7" opacity=".55">${ICONS[k] || ICONS.bubble}</g></svg>`;
+    ic.innerHTML = `<svg viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="icf-${k}" x1="4" y1="3" x2="28" y2="29" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${F[0]}"/><stop offset=".55" stop-color="${F[1]}"/><stop offset="1" stop-color="${F[2]}"/></linearGradient></defs><g class="ic-depth" stroke="${F[3]}" color="${F[3]}" stroke-width="2.6">${glyph}</g><g class="ic-face" stroke="url(#icf-${k})" color="${F[1]}" stroke-width="2">${glyph}</g></svg>`;
     const tx = document.createElement('span'); tx.className = 'tx';
     while (li.firstChild) tx.appendChild(li.firstChild);
     inner.append(ic, tx); li.appendChild(inner);
@@ -48,10 +48,10 @@
   // glass, metal and stone for each family: a darker rim, a body that shades from the core outward, a fine inner
   // vein, and a bright edge of light
   const MAT = {
-    rose: { rim: '#f7c2d4', rimA: 0.55, a: '#ef93b4', b: '#fbd3e0', vein: '#e07aa0', veinA: 0.22, glow: '#fde1ea', bead: ['#fff', '#fbd7e3', '#ef93b4'] },
-    gold: { rim: '#f1dfae', rimA: 0.55, stops: ['#a97c2e', '#f0d896', '#c2963f', '#fff2c8', '#b48838'], vein: '#7a5410', veinA: 0.22, glow: '#f4e2b8', bead: ['#fffaf0', '#f0d38c', '#a97c2e'] },
-    sage: { rim: '#cfe6d6', rimA: 0.55, a: '#6fae88', b: '#b9dcc4', vein: '#4f9472', veinA: 0.2, glow: '#d3e8d6', bead: ['#fff', '#bfe0c8', '#4f9472'] },
-    'sage-soft': { rim: '#e1f0e4', rimA: 0.5, a: '#8dbd98', b: '#cfe6d1', vein: '#4d7a5b', veinA: 0.18, glow: '#e4f0e4', bead: ['#fff', '#d6eadb', '#8dbd98'] }
+    rose: { dark: '#c94b7c', rim: '#f7c2d4', rimA: 0.55, a: '#ec8fb1', b: '#f8c6d7', vein: '#e07aa0', veinA: 0.22, glow: '#fde1ea', bead: ['#fff', '#fbd7e3', '#ef93b4'] },
+    gold: { dark: '#9c7120', rim: '#f1dfae', rimA: 0.55, a: '#d2ab58', stops: ['#c99d48', '#e6c77f'], vein: '#7a5410', veinA: 0.22, glow: '#f4e2b8', bead: ['#fffaf0', '#f0d38c', '#a97c2e'] },
+    sage: { dark: '#3a7d58', rim: '#cfe6d6', rimA: 0.55, a: '#6fae88', b: '#b9dcc4', vein: '#4f9472', veinA: 0.2, glow: '#d3e8d6', bead: ['#fff', '#bfe0c8', '#4f9472'] },
+    'sage-soft': { dark: '#5c9670', rim: '#e1f0e4', rimA: 0.5, a: '#8dbd98', b: '#cfe6d1', vein: '#4d7a5b', veinA: 0.18, glow: '#e4f0e4', bead: ['#fff', '#d6eadb', '#8dbd98'] }
   };
 
   let seed = 7;
@@ -112,10 +112,14 @@
   const easeOut = (k) => 1 - Math.pow(1 - k, 3);
   const f1 = (v) => v.toFixed(1);
 
-  function curveD(A, B, s) {
-    const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1;
-    const px = -dy / len, py = dx / len, o = s * len;
-    return `M${f1(A.x)} ${f1(A.y)}C${f1(A.x + dx * 0.36 + px * o)} ${f1(A.y + dy * 0.36 + py * o)} ${f1(A.x + dx * 0.72 + px * o * 0.45)} ${f1(A.y + dy * 0.72 + py * o * 0.45)} ${f1(B.x)} ${f1(B.y)}`;
+  // a natural branch: it leaves its parent going straight on (straight out of the ball for the main branches),
+  // then bends gently and arrives roughly along the line to its end. t0 is the direction it leaves in.
+  function curveD(A, B, s, t0) {
+    const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+    const c1 = { x: A.x + t0.x * len * 0.42, y: A.y + t0.y * len * 0.42 };
+    const c2 = { x: B.x - ux * len * 0.3 - uy * s * len * 0.5, y: B.y - uy * len * 0.3 + ux * s * len * 0.5 };
+    const ex = B.x - c2.x, ey = B.y - c2.y, el2 = Math.hypot(ex, ey) || 1;
+    return { d: `M${f1(A.x)} ${f1(A.y)}C${f1(c1.x)} ${f1(c1.y)} ${f1(c2.x)} ${f1(c2.y)} ${f1(B.x)} ${f1(B.y)}`, end: { x: ex / el2, y: ey / el2 } };
   }
 
   function build() {
@@ -157,18 +161,10 @@
       else { el('stop', { offset: 0, 'stop-color': m.a }, grad); el('stop', { offset: 1, 'stop-color': m.b }, grad); }
       const w = e.w;
       const P = (cls, attrs) => el('path', Object.assign({ class: cls, pathLength: 1 }, attrs), g);
-      const paths = [
-        P('glow', { stroke: m.glow, 'stroke-width': w * 3, opacity: 0.3 }),
-        P('rim', { stroke: m.rim, 'stroke-width': w * 1.32, opacity: m.rimA }),
-        P('body', { stroke: `url(#eg${i})`, 'stroke-width': w, opacity: 0.9 }),
-        P('vein', { stroke: m.vein, 'stroke-width': Math.max(0.6, w * 0.16), opacity: m.veinA }),
-        P('spec', { stroke: '#fff', 'stroke-width': Math.max(0.8, w * 0.24), opacity: 0.75, transform: `translate(${f1(-w * 0.14)} ${f1(-w * 0.2)})` })
-      ];
-      let glint = null;
-      if (e.g === 'gold') glint = P('glint', { stroke: '#fffaf0', 'stroke-width': Math.max(1, w * 0.42), opacity: 0.95, 'stroke-dasharray': '0.07 1.4' });
-      if (glint) paths.push(glint);
-      const s = (rand() < 0.5 ? -1 : 1) * L.bend * (0.6 + rand() * 0.6);
-      recs.push({ e, g, grad, paths, glint, main: paths[2], s, len: 0, depth: depthOf[e.a], prog: 0 });
+      g.style.setProperty('--lit', m.dark);
+      const paths = [P('body', { stroke: `url(#eg${i})`, 'stroke-width': w * 0.8 })];
+      const s = (rand() < 0.5 ? -1 : 1) * L.bend * (0.4 + rand() * 0.6);
+      recs.push({ e, g, grad, paths, glint: null, main: paths[0], s, len: 0, depth: depthOf[e.a], prog: 0 });
     });
     (L.merges || []).forEach(([a, b, gname]) => {
       const m = MAT[gname];
@@ -180,7 +176,7 @@
     Object.keys(L.nodes).forEach((k) => {
       if (k === 'N' || byKey[k] || !kids[k]) return;
       const e = parentOf[k];
-      const b = el('circle', { class: 'bead', r: f1(e.w * 0.78), fill: `url(#bead-${e.g})` }, gBeads);
+      const b = el('circle', { class: 'bead', r: f1(e.w * 0.55), fill: MAT[e.g].a }, gBeads);
       b.dataset.k = k;
     });
 
@@ -207,16 +203,36 @@
       const k = 0.34 + 0.66 * easeOut(r.prog);
       cur[e.b] = { x: a.x + (B.x - A.x) * k, y: a.y + (B.y - A.y) * k };
     });
-    recs.forEach((r) => {
+    const tan = {};
+    const pxUnit = L.W / (tree.clientWidth || L.W);   // viewBox units per screen pixel
+    const icr = parseFloat(getComputedStyle(tree).getPropertyValue('--icr')) || 19;
+    recs.slice().sort((p, q) => p.depth - q.depth).forEach((r) => {
       let A = cur[r.e.a]; const B = cur[r.e.b];
-      // the main branches join the glass ball at its edge and never run inside it
-      if (r.e.a === 'N') { const dx = B.x - A.x, dy = B.y - A.y, l = Math.hypot(dx, dy) || 1; A = { x: A.x + dx / l * L.R, y: A.y + dy / l * L.R }; }
+      let t0;
+      if (r.e.a === 'N') {
+        // the main branches start exactly at the edge of the glass ball and leave it straight, never inside it
+        const dx = B.x - A.x, dy = B.y - A.y, l = Math.hypot(dx, dy) || 1;
+        t0 = { x: dx / l, y: dy / l };
+        A = { x: A.x + t0.x * (L.R + 1.5), y: A.y + t0.y * (L.R + 1.5) };
+      } else {
+        // a side branch carries on from its parent for a moment, then turns toward its own end
+        const dx = B.x - A.x, dy = B.y - A.y, l = Math.hypot(dx, dy) || 1, p = tan[r.e.a] || { x: dx / l, y: dy / l };
+        const mx = p.x * 0.55 + dx / l * 0.45, my = p.y * 0.55 + dy / l * 0.45, ml = Math.hypot(mx, my) || 1;
+        t0 = { x: mx / ml, y: my / ml };
+      }
       let d;
       if (r.e.merge) {
         const mid = { x: (A.x + B.x) / 2 + (A.x < L.W / 2 ? 34 : -34), y: (A.y + B.y) / 2 };
         d = `M${f1(A.x)} ${f1(A.y)}Q${f1(mid.x)} ${f1(mid.y)} ${f1(B.x)} ${f1(B.y)}`;
       } else {
-        d = curveD(A, B, r.s);
+        const c = curveD(A, B, r.s, t0);
+        d = c.d; tan[r.e.b] = c.end;
+        const li = byKey[r.e.b];
+        if (li) {
+          const off = (icr + 7) * pxUnit;
+          li.style.left = ((B.x + c.end.x * off) / L.W * 100) + '%';
+          li.style.top = ((B.y + c.end.y * off) / L.H * 100) + '%';
+        }
         r.grad.setAttribute('x1', f1(A.x)); r.grad.setAttribute('y1', f1(A.y)); r.grad.setAttribute('x2', f1(B.x)); r.grad.setAttribute('y2', f1(B.y));
       }
       const shown = easeOut(r.prog);
@@ -342,7 +358,7 @@
     springs.forEach((s, li) => {
       const dt = Math.min(0.033, (now - (s.last || now)) / 1000) || 1 / 60; s.last = now;
       ['z', 'sc', 'rx', 'ry'].forEach((k) => {
-        const K = k === 'sc' ? 260 : 170, C = k === 'sc' ? 22 : 20;
+        const K = k === 'sc' ? 760 : 620, C = k === 'sc' ? 36 : 34;
         const a = K * (s.t[k] - s.v[k]) - C * s.vel[k];
         s.vel[k] += a * dt; s.v[k] += s.vel[k] * dt;
         if (Math.abs(s.t[k] - s.v[k]) > 0.002 || Math.abs(s.vel[k]) > 0.002) moving = true;
@@ -362,11 +378,11 @@
     if (reduce) return;
     const s = springOf(li);
     if (on) {
-      s.t.z = 26; s.t.sc = 1.06;
+      s.t.z = 46; s.t.sc = 1.1;
       if (e && e.clientX != null) {
         const r = li.firstElementChild.getBoundingClientRect();
-        s.t.ry = clamp(((e.clientX - r.left) / r.width - 0.5) * 2, -1, 1) * 9;
-        s.t.rx = clamp(((e.clientY - r.top) / r.height - 0.5) * 2, -1, 1) * -9;
+        s.t.ry = clamp(((e.clientX - r.left) / r.width - 0.5) * 2, -1, 1) * 16;
+        s.t.rx = clamp(((e.clientY - r.top) / r.height - 0.5) * 2, -1, 1) * -16;
       }
     } else { s.t.z = 0; s.t.sc = 1; s.t.rx = 0; s.t.ry = 0; }
     if (!springRaf) springRaf = requestAnimationFrame(springTick);

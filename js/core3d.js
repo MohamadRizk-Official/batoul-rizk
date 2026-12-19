@@ -32,7 +32,9 @@ function boot() {
   const key = new THREE.DirectionalLight(0xfff1f4, 1.6); key.position.set(-2.5, 3, 4); scene.add(key);
   const rim = new THREE.DirectionalLight(0xffc4d6, 1.1); rim.position.set(3, -1.5, -2); scene.add(rim);
 
-  const core = new THREE.Group(); scene.add(core);
+  // rig: the ball and its rings turn together toward the cursor
+  const rig = new THREE.Group(); scene.add(rig);
+  const core = new THREE.Group(); rig.add(core);
   // a soft rim: transparent where the surface faces you, tinted where it turns away
   function fresnel(color, alpha, power, side) {
     return new THREE.ShaderMaterial({
@@ -62,8 +64,8 @@ function boot() {
   const rAt = (y) => { for (let i = 1; i < outer.length; i++) { const a = outer[i - 1], b = outer[i]; if (y >= a.y && y <= b.y) return a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y); } return 0.1; };
   const inner = [P(0, -0.53), P(0.34, -0.53), P(0.41, -0.51), P(0.43, -0.47), P(0.425, -0.43), P(rAt(LEVEL) - 0.025, LEVEL), P(0, LEVEL)];
   const liquidMat = new THREE.MeshPhysicalMaterial({
-    color: 0xd2557f, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06,
-    sheen: 0.35, sheenColor: new THREE.Color(0xff8fb0), emissive: 0x5a1029, emissiveIntensity: 0.45, envMapIntensity: 1.2
+    color: 0x5e0a26, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06,
+    sheen: 0.35, sheenColor: new THREE.Color(0xff8fb0), emissive: 0x2a0410, emissiveIntensity: 0.25, envMapIntensity: 1.2
   });
   const liquid = new THREE.Mesh(new THREE.LatheGeometry(inner, 96), liquidMat);
   // a lighter meniscus ring on the surface
@@ -112,7 +114,7 @@ function boot() {
     const spark = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: o.spark }));
     spark.scale.setScalar(0.2); spark.renderOrder = 5;
     const spin = new THREE.Group(); spin.add(ring, spark); spark.position.set(o.r, 0, 0);
-    pivot.add(spin); scene.add(pivot);
+    pivot.add(spin); rig.add(pivot);
     return { ...o, pivot, spin, spark };
   });
 
@@ -141,6 +143,9 @@ function boot() {
     canvas.style.opacity = a.toFixed(3);
 
     if (!reduceMotion) {
+      const f = 1 - Math.pow(1 - 0.08, dt * 60);
+      aim.x += (aim.tx - aim.x) * f; aim.y += (aim.ty - aim.y) * f;
+      rig.rotation.y = aim.x * 0.55; rig.rotation.x = aim.y * 0.4;
       core.rotation.y = t * 0.32;
       core.rotation.x = 0.07 * Math.sin(t * 0.37);
       core.rotation.z = 0.04 * Math.sin(t * 0.23 + 1);
@@ -162,6 +167,18 @@ function boot() {
   }
   const start = () => { if (!running) { running = true; last = 0; raf = requestAnimationFrame(loop); } };
   const stop = () => { running = false; cancelAnimationFrame(raf); raf = 0; };
+
+  // the cursor anywhere over the tree turns the ball toward it
+  const aim = { x: 0, y: 0, tx: 0, ty: 0 };
+  const zone = tree.closest('.tree-wrap') || tree;
+  zone.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const r = canvas.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    aim.tx = Math.max(-1, Math.min(1, (e.clientX - cx) / (innerWidth * 0.4)));
+    aim.ty = Math.max(-1, Math.min(1, (e.clientY - cy) / (innerHeight * 0.4)));
+  });
+  zone.addEventListener('pointerleave', () => { aim.tx = 0; aim.ty = 0; });
 
   window.skillCore = {
     wake() { if (wakeAt < 0) wakeAt = clock; },

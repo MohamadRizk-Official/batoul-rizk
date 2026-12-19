@@ -456,3 +456,33 @@ function whileVisible(el, start, stop, margin = '120px') {
     btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) go(); });
   });
 })();
+
+/* ---------- Email links: open the mail app, and always copy the address too ----------
+   On a computer with no mail app set up, a mailto link silently does nothing, so every email link also copies the
+   address and says so on itself. HR Design copy-feedback: the label reports the result for 1600ms, then flips back;
+   if the clipboard is blocked the address is selected instead. */
+(() => {
+  const LABEL_MS = 1600;
+  document.querySelectorAll('a[href^="mailto:"]').forEach((a) => {
+    const addr = a.getAttribute('href').slice(7).split('?')[0];
+    const target = a.querySelector('.btn-label') || a;
+    const icon = target.querySelector('svg');
+    const textNode = [...target.childNodes].reverse().find((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!textNode) return;
+    const original = textNode.textContent;
+    const label = (t) => {
+      textNode.textContent = t;
+      clearTimeout(a._t);
+      a._t = setTimeout(() => { textNode.textContent = original; }, LABEL_MS);
+    };
+    a.addEventListener('click', () => {
+      const select = () => {
+        const r = document.createRange(); r.selectNodeContents(document.querySelector('.mail') || a);
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        label('Address selected');
+      };
+      try { navigator.clipboard.writeText(addr).then(() => label('Email copied'), select); } catch (e) { select(); }
+    });
+    if (icon) icon.setAttribute('aria-hidden', 'true');
+  });
+})();

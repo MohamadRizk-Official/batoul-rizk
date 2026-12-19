@@ -150,8 +150,8 @@ section { padding: clamp(36px, 5vw, 64px) 0; }
 .portrait { position: relative; width: min(420px, 100%); margin-inline: auto; aspect-ratio: 1 / 1.2; }
 .portrait .disc {
   position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle at 30% 25%, #fff 0, transparent 46%), linear-gradient(160deg, #fbd3e2, #f3a9c4 60%, #e584a8);
-  box-shadow: 0 40px 70px -40px rgba(201, 63, 115, .55), inset 0 0 0 10px rgba(255, 255, 255, .55);
+  background: radial-gradient(circle at 32% 26%, #fff 0, #fffafc 38%, #fdeef3 72%, #f9e1ea 100%);
+  box-shadow: 0 40px 70px -44px rgba(201, 63, 115, .35), inset 0 0 0 10px rgba(255, 255, 255, .7);
 }
 .portrait .cut { position: absolute; inset: 0; overflow: hidden; border-radius: 0 0 50% 50% / 0 0 calc(50% / 1.2) calc(50% / 1.2); }
 .portrait .cut img { position: absolute; left: 50%; bottom: -40%; width: 124%; max-width: none; height: auto; transform: translateX(-50%); filter: drop-shadow(0 18px 24px rgba(90, 20, 50, .18)); }
@@ -160,7 +160,7 @@ section { padding: clamp(36px, 5vw, 64px) 0; }
 #about { overflow-x: clip; }
 .about-grid { display: grid; grid-template-columns: minmax(0, .74fr) minmax(0, 1.5fr); gap: clamp(12px, 2vw, 28px); align-items: start; }
 /* three short paragraphs told one at a time: each is far enough below the last that one scroll brings in the next */
-.story-text { display: grid; gap: clamp(110px, 24vh, 230px); padding: clamp(30px, 8vh, 80px) 0 clamp(60px, 16vh, 150px); }
+.story-text { display: grid; gap: clamp(40px, 7vh, 72px); padding: clamp(20px, 5vh, 48px) 0 clamp(40px, 10vh, 90px); }
 .lab-col { position: sticky; top: calc(var(--nav-h, 68px) + 4vh); }
 .tw { display: inline-block; }
 .js .tell .tw { opacity: 0; }
@@ -247,30 +247,31 @@ section { padding: clamp(36px, 5vw, 64px) 0; }
 .tree:not(.has3d) .core3d { display: none; }
 .tree .edge { transition: opacity .45s var(--ease-out); }
 .tree .edge path { fill: none; stroke-linecap: round; transition: opacity .45s var(--ease-out), stroke-width .45s var(--ease-out); }
-.tree.dim .edge:not(.lit) { opacity: .38; }
-.tree .edge.lit .glow { opacity: .62; }
-.tree .edge.lit .body { opacity: 1; }
-.tree .edge.lit .spec { opacity: 1; }
+.tree.dim .edge:not(.lit), .tree.dim .bead, .tree.dim .parts { opacity: .25; }
+.tree .edge path { transition: opacity .3s var(--ease-out), stroke .3s var(--ease-out); }
+.tree .edge.lit .body { stroke: var(--lit); }
+.tree .bead { transition: opacity .3s var(--ease-out); }
+.js .tree.dim .skill.shown:not(.lit) { opacity: .32; transition: opacity .3s var(--ease-out), translate .3s; }
+.js .tree .skill.shown { transition: opacity .3s var(--ease-out), filter .8s var(--ease-out), translate .8s var(--ease-out); }
 .skill-list { list-style: none; margin: 0; padding: 0; }
 .skill { position: relative; z-index: 2; width: max-content; max-width: 250px; margin: 0; cursor: default; outline: none; perspective: 520px;
   font: 500 17px/1.25 var(--fx-serif); letter-spacing: -.005em; color: var(--fx-ink); }
 .skill-in { display: flex; align-items: center; gap: 12px; transform-style: preserve-3d; will-change: transform; }
 /* each icon is a raised glyph, no circle: a gradient face over a soft lighter copy set a little down and right, so it
    reads as a shape with depth; the copy slides further out as the skill comes toward you */
-.skill .ic { position: relative; width: 38px; height: 38px; flex: none; display: grid; place-items: center; filter: drop-shadow(0 5px 6px rgba(143, 42, 82, .16)); }
+.tree { --icr: 19px; }
+.skill .ic { position: relative; width: 38px; height: 38px; flex: none; display: grid; place-items: center; transform-style: preserve-3d; transition: transform .25s var(--ease-out); }
+.skill.lit .ic { transform: translateZ(22px); }
 .skill .ic svg { width: 34px; height: 34px; display: block; overflow: visible; }
-.skill .ic-depth { transform: translate(1.4px, 1.9px); transition: transform .4s var(--ease-out); }
+.skill .ic-depth { opacity: .7; transform: translate(1px, 1.4px); transition: transform .4s var(--ease-out); }
 .skill.lit .ic-depth { transform: translate(1.8px, 2.4px); }
-.skill .ic-hi { transform: translate(-.5px, -.6px); }
-.skill[data-g="gold"] .ic { filter: drop-shadow(0 5px 6px rgba(110, 76, 14, .18)); }
-.skill[data-g^="sage"] .ic { filter: drop-shadow(0 5px 6px rgba(34, 85, 59, .15)); }
-.skill.left { transform: translate(calc(-100% - 12px), -50%); text-align: right; }
+.skill.left { transform: translate(calc(-100% + var(--icr)), -50%); text-align: right; }
 .skill.left .skill-in { flex-direction: row-reverse; }
-.skill.right { transform: translate(12px, -50%); }
-.skill.up { transform: translate(-50%, calc(-100% - 12px)); text-align: center; }
-.skill.down { transform: translate(-50%, 12px); text-align: center; }
+.skill.right { transform: translate(calc(-1 * var(--icr)), -50%); }
+.skill.up { transform: translate(-50%, calc(-100% + var(--icr))); text-align: center; }
+.skill.down { transform: translate(-50%, calc(-1 * var(--icr))); text-align: center; }
 .skill.up .skill-in, .skill.down .skill-in { flex-direction: column; gap: 6px; }
-.skill.down .skill-in { flex-direction: column-reverse; }
+.skill.up .skill-in { flex-direction: column-reverse; }
 .skill small { display: block; font: 500 13px/1.35 var(--fx-sans); letter-spacing: 0; color: var(--fx-muted); margin-top: 2px; }
 .skill .tx { transition: color .35s var(--ease-out); }
 .skill.lit .tx { color: #a3305b; }
@@ -345,7 +346,7 @@ section { padding: clamp(36px, 5vw, 64px) 0; }
 .js .floats.in .float svg { opacity: 1; filter: blur(0); }
 footer { padding: 18px 0 26px; text-align: center; color: var(--fx-muted); font-size: 12px; letter-spacing: .04em; }
 footer a { color: inherit; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: color .25s, background-size .35s var(--ease-out); padding-block: 4px; }
-footer a:hover, footer a:focus-visible { color: var(--fx-accent); background-size: 100% 1px; }
+footer a:hover, footer a:focus-visible { color: #2563eb; background-size: 100% 1px; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) { .float.f-optional { display: none; } }
@@ -356,7 +357,7 @@ footer a:hover, footer a:focus-visible { color: var(--fx-accent); background-siz
   .about-grid, .edu-grid, .research { grid-template-columns: 1fr; }
   .lab { margin: -10% -18px -6% -18px; }
   .lab-col { position: static; }
-  .story-text { gap: 72px; padding: 8px 0 24px; }
+  .story-text { gap: 36px; padding: 8px 0 24px; }
   .honors { grid-template-columns: 1fr; }
   .float { opacity: .6; }
 }
@@ -388,6 +389,7 @@ footer a:hover, footer a:focus-visible { color: var(--fx-accent); background-siz
   .actions .btn { flex: 1 1 auto; justify-content: center; }
   .edu { padding-bottom: 76px; }
   .skill { font-size: 15px; }
+  .tree { --icr: 14px; }
   .skill .ic { width: 28px; height: 28px; }
   .skill .ic svg { width: 24px; height: 24px; }
   .skill-in { gap: 9px; }
